@@ -1,0 +1,169 @@
+:root {
+  --ej: #190f1c;
+  --ej2: #2a1a2c;
+  --rozsarany: #e3b4a0;
+  --rozsarany-melyebb: #a9707a;
+  --bordo: #7a1f3d;
+  --bordo-melyebb: #4a1026;
+  --magenta: #7a3a66;
+  --magenta-melyebb: #4a2140;
+  --krem: #f8ece6;
+  --szoveg: #f3e3dd;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  font-family: "Nunito", system-ui, sans-serif;
+  color: var(--szoveg);
+  background: radial-gradient(ellipse at top, #3c1f3f 0%, var(--ej) 60%) fixed;
+  overflow-x: hidden;
+}
+
+/* hó */
+#ho { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+
+header { position: relative; z-index: 1; text-align: center; padding: 48px 20px 12px; }
+h1 {
+  font-family: "Fraunces", serif; font-weight: 700;
+  font-size: clamp(2rem, 6vw, 3.4rem); margin: 0; color: var(--rozsarany);
+  letter-spacing: .5px;
+}
+.alcim { margin: 10px 0 0; opacity: .8; font-size: 1.05rem; }
+.szamlalo { margin-top: 14px; font-size: .95rem; opacity: .7; }
+
+main {
+  position: relative; z-index: 1;
+  max-width: 920px; margin: 0 auto; padding: 24px 16px 64px;
+  display: grid; gap: 14px;
+  grid-auto-flow: dense;
+  grid-template-columns: repeat(3, 1fr);
+}
+@media (min-width: 620px) {
+  main { grid-template-columns: repeat(4, 1fr); }
+}
+@media (min-width: 900px) {
+  main { grid-template-columns: repeat(6, 1fr); }
+}
+
+.ajto {
+  position: relative; aspect-ratio: 1; perspective: 700px;
+  border: 0; padding: 0; background: none; cursor: pointer;
+  font: inherit; color: inherit;
+}
+/* bento-szerű rács: pár nagy/széles/magas ajtó a többi négyzet közt, hogy ne maradjon üres hely */
+.ajto:nth-child(1), .ajto:nth-child(13) {
+  grid-column: span 2; grid-row: span 2; aspect-ratio: 1;
+}
+.ajto:nth-child(4), .ajto:nth-child(10), .ajto:nth-child(16), .ajto:nth-child(22) {
+  grid-column: span 2; aspect-ratio: 2 / 1;
+}
+.ajto:nth-child(7), .ajto:nth-child(19) {
+  grid-row: span 2; aspect-ratio: 1 / 2;
+}
+
+.belseje, .lap {
+  position: absolute; inset: 0; border-radius: 12px;
+}
+.belseje {
+  background: var(--ej2);
+  box-shadow: inset 0 2px 10px rgba(0,0,0,.6);
+  display: grid; place-items: center; font-size: 2rem;
+}
+.lap {
+  transform-origin: left center;
+  transition: transform .8s cubic-bezier(.3,.7,.2,1);
+  display: grid; place-items: center;
+  background: linear-gradient(145deg, var(--bordo), var(--bordo-melyebb));
+  border: 2px solid var(--rozsarany-melyebb);
+  box-shadow: 0 6px 16px rgba(0,0,0,.35);
+}
+.ajto:nth-child(3n+2) .lap { background: linear-gradient(145deg, var(--magenta), var(--magenta-melyebb)); }
+.ajto:nth-child(4n+3) .lap { background: linear-gradient(145deg, var(--rozsarany), var(--rozsarany-melyebb)); }
+.lap .szam {
+  font-family: "Fraunces", serif; font-weight: 700;
+  font-size: clamp(1.8rem, 5vw, 2.6rem); color: var(--krem);
+  text-shadow: 0 2px 6px rgba(0,0,0,.35);
+}
+.lap::after {
+  content: ""; position: absolute; right: 10px; top: 50%;
+  width: 7px; height: 7px; border-radius: 50%; background: var(--rozsarany);
+}
+
+.ajto.zarva .lap { filter: saturate(.55) brightness(.8); }
+.ajto.zarva .lap::before {
+  content: "🔒"; position: absolute; bottom: 8px; right: 10px; font-size: .9rem; opacity: .8;
+}
+.ajto.latott .lap::before {
+  content: "✓"; position: absolute; bottom: 7px; left: 9px;
+  width: 16px; height: 16px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--rozsarany-melyebb); color: var(--krem);
+  font-size: .68rem; font-weight: 800; line-height: 1;
+}
+.ajto.ma .lap {
+  animation: pulzal 2.2s ease-in-out infinite;
+}
+@keyframes pulzal {
+  0%,100% { box-shadow: 0 0 0 0 rgba(227,180,160,0), 0 6px 16px rgba(0,0,0,.35); }
+  50%     { box-shadow: 0 0 0 6px rgba(227,180,160,.4), 0 6px 16px rgba(0,0,0,.35); }
+}
+.ajto.nyitva .lap { transform: rotateY(-105deg); }
+.ajto.razkod { animation: razkod .45s; }
+@keyframes razkod {
+  0%,100% { transform: translateX(0); }
+  20%,60% { transform: translateX(-6px); }
+  40%,80% { transform: translateX(6px); }
+}
+.ajto:focus-visible { outline: 3px solid var(--rozsarany); outline-offset: 3px; border-radius: 12px; }
+
+/* felugró */
+.hatter {
+  position: fixed; inset: 0; z-index: 10; display: none;
+  background: rgba(8,12,20,.7); backdrop-filter: blur(4px);
+  align-items: center; justify-content: center; padding: 20px;
+}
+.hatter.lathato { display: flex; animation: be .3s ease; }
+@keyframes be { from { opacity: 0; } }
+.kartya {
+  background: var(--krem); color: #2b2420;
+  width: min(460px, 100%); max-height: 90vh; overflow: auto;
+  border-radius: 18px; padding: 28px 24px 24px; position: relative;
+  box-shadow: 0 20px 60px rgba(0,0,0,.5);
+  animation: fel .45s cubic-bezier(.3,.7,.2,1.2);
+}
+@keyframes fel { from { transform: translateY(30px) scale(.95); opacity: 0; } }
+.kartya .nap { font-size: .85rem; letter-spacing: 2px; text-transform: uppercase; color: var(--bordo); font-weight: 700; }
+.kartya h2 { font-family: "Fraunces", serif; margin: 6px 0 14px; font-size: 1.7rem; }
+.kartya p { white-space: pre-line; line-height: 1.6; font-size: 1.05rem; margin: 0 0 14px; }
+.kartya img { width: 100%; border-radius: 12px; margin: 4px 0 14px; display: block; }
+.kupon {
+  border: 2px dashed var(--bordo); border-radius: 12px;
+  padding: 16px; text-align: center; margin: 4px 0 14px; background: #fdedf1;
+}
+.kupon small { display: block; letter-spacing: 2px; text-transform: uppercase; color: var(--bordo); font-weight: 700; margin-bottom: 6px; }
+.kupon strong { font-size: 1.15rem; }
+.kartya a.gomb {
+  display: inline-block; background: var(--magenta); color: #fff; text-decoration: none;
+  padding: 10px 18px; border-radius: 999px; font-weight: 700;
+}
+.bezar {
+  position: absolute; top: 10px; right: 12px; border: 0; background: none;
+  font-size: 1.6rem; cursor: pointer; color: #7a6b5e; line-height: 1;
+}
+
+.uzenet {
+  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px);
+  background: var(--ej2); border: 1px solid var(--rozsarany-melyebb);
+  padding: 12px 18px; border-radius: 999px; z-index: 20;
+  opacity: 0; transition: .3s; pointer-events: none; text-align: center;
+}
+.uzenet.lathato { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.elonezet-jel {
+  position: fixed; top: 10px; left: 10px; z-index: 30;
+  background: var(--bordo); color: #fff; padding: 4px 10px; border-radius: 6px; font-size: .8rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

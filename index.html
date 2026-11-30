@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adventi kalendárium</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="ho"></canvas>
+
+<header>
+  <h1 id="cim">Adventi kalendárium</h1>
+  <p class="alcim" id="alcim"></p>
+  <div class="szamlalo" id="szamlalo"></div>
+</header>
+
+<main id="racs" aria-label="Adventi ajtók"></main>
+
+<div class="hatter" id="hatter" role="dialog" aria-modal="true">
+  <div class="kartya" id="kartya"></div>
+</div>
+<div class="uzenet" id="uzenet" role="status"></div>
+
+<script src="tartalom.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
