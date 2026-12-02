@@ -29,8 +29,8 @@ window.TARTALOM = {
     },
     3: {
       cim: "Emlékszel?",
-      szoveg: "Ide jöhet egy közös emlék…",
-      // kep: "kepek/03.jpg",
+      szoveg: "11 hónappal ezelőtt, még azt ünnepeltem, hogy küldtél egy reel-t. Ma már azt ünneplem mindennap, hogy vagy nekem ❤️",
+      kep: "kepek/01.png",
     },
     // 4: { cim: "", szoveg: "" },
     // ...

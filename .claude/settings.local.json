@@ -1,0 +1,30 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//c/Users/Felhasznalo/AppData/Local/Temp/claude/C--Users-Felhasznalo-OneDrive-Asztali-g-p-asszony/cf9d0848-03a4-45a6-a2ad-0e5b73d3bed3/**)",
+      "Bash('/c/Program Files \\(x86\\)/Microsoft/Edge/Application/msedge.exe' --headless --disable-gpu --screenshot=/c/Users/Felhasznalo/AppData/Local/Temp/claude/C--Users-Felhasznalo-OneDrive-Asztali-g-p-asszony/cf9d0848-03a4-45a6-a2ad-0e5b73d3bed3/scratchpad/desktop.png --window-size=1200,1000 file:///C:/Users/Felhasznalo/OneDrive/Asztali%20g%C3%A9p/asszony/index.html?elonezet)",
+      "Bash('/c/Program Files \\(x86\\)/Microsoft/Edge/Application/msedge.exe' --headless --disable-gpu --force-device-scale-factor=1 --screenshot=/c/Users/Felhasznalo/AppData/Local/Temp/claude/C--Users-Felhasznalo-OneDrive-Asztali-g-p-asszony/cf9d0848-03a4-45a6-a2ad-0e5b73d3bed3/scratchpad/desktop6.png --window-size=1600,1300 file:///C:/Users/Felhasznalo/OneDrive/Asztali%20g%C3%A9p/asszony/index.html?elonezet)",
+      "Bash(powershell -NoProfile -Command 'Add-Type -AssemblyName System.Drawing; $img=[System.Drawing.Image]::FromFile\\('\\\\''/c/Users/Felhasznalo/AppData/Local/Temp/claude/C--Users-Felhasznalo-OneDrive-Asztali-g-p-asszony/cf9d0848-03a4-45a6-a2ad-0e5b73d3bed3/scratchpad\\\\desktop6.png'\\\\''\\); Write-Output \\($img.Width.ToString\\(\\)+'\\\\''x'\\\\''+$img.Height.ToString\\(\\)\\)')",
+      "Bash('/c/Program Files \\(x86\\)/Microsoft/Edge/Application/msedge.exe' --headless --disable-gpu --screenshot=/c/Users/Felhasznalo/AppData/Local/Temp/claude/C--Users-Felhasznalo-OneDrive-Asztali-g-p-asszony/cf9d0848-03a4-45a6-a2ad-0e5b73d3bed3/scratchpad/test.png --window-size=1600,400 file:////c/Users/Felhasznalo/AppData/Local/Temp/claude/C--Users-Felhasznalo-OneDrive-Asztali-g-p-asszony/cf9d0848-03a4-45a6-a2ad-0e5b73d3bed3/scratchpad/test.html)",
+      "Bash('/c/Program Files \\(x86\\)/Microsoft/Edge/Application/msedge.exe' --headless --disable-gpu --screenshot=/c/Users/Felhasznalo/AppData/Local/Temp/claude/C--Users-Felhasznalo-OneDrive-Asztali-g-p-asszony/cf9d0848-03a4-45a6-a2ad-0e5b73d3bed3/scratchpad/test.png --window-size=1600,400 file:///C:/Users/Felhasznalo/AppData/Local/Temp/claude/C--Users-Felhasznalo-OneDrive-Asztali-g-p-asszony/cf9d0848-03a4-45a6-a2ad-0e5b73d3bed3/scratchpad/test.html)",
+      "Bash('/c/Program Files \\(x86\\)/Microsoft/Edge/Application/msedge.exe' --headless --disable-gpu --screenshot=/c/Users/Felhasznalo/AppData/Local/Temp/claude/C--Users-Felhasznalo-OneDrive-Asztali-g-p-asszony/cf9d0848-03a4-45a6-a2ad-0e5b73d3bed3/scratchpad/full1600.png --window-size=1600,2400 file:///C:/Users/Felhasznalo/OneDrive/Asztali%20g%C3%A9p/asszony/index.html?elonezet)",
+      "Bash('/c/Program Files \\(x86\\)/Microsoft/Edge/Application/msedge.exe' --headless --disable-gpu --screenshot=/c/Users/Felhasznalo/AppData/Local/Temp/claude/C--Users-Felhasznalo-OneDrive-Asztali-g-p-asszony/cf9d0848-03a4-45a6-a2ad-0e5b73d3bed3/scratchpad/dbg390.png --window-size=390,500 file:///C:/Users/Felhasznalo/OneDrive/Asztali%20g%C3%A9p/asszony/index.html?elonezet)",
+      "Bash('/c/Program Files \\(x86\\)/Microsoft/Edge/Application/msedge.exe' --headless --disable-gpu --screenshot=/c/Users/Felhasznalo/AppData/Local/Temp/claude/C--Users-Felhasznalo-OneDrive-Asztali-g-p-asszony/cf9d0848-03a4-45a6-a2ad-0e5b73d3bed3/scratchpad/dbg390b.png --window-size=700,500 file:///C:/Users/Felhasznalo/OneDrive/Asztali%20g%C3%A9p/asszony/index.html?elonezet)",
+      "Bash('/c/Program Files \\(x86\\)/Microsoft/Edge/Application/msedge.exe' --headless --disable-gpu --screenshot=/c/Users/Felhasznalo/AppData/Local/Temp/claude/C--Users-Felhasznalo-OneDrive-Asztali-g-p-asszony/cf9d0848-03a4-45a6-a2ad-0e5b73d3bed3/scratchpad/dbg390c.png --window-size=390,500 file:///C:/Users/Felhasznalo/OneDrive/Asztali%20g%C3%A9p/asszony/index.html?elonezet)",
+      "Bash('/c/Program Files \\(x86\\)/Microsoft/Edge/Application/msedge.exe' --headless --disable-gpu --screenshot=/c/Users/Felhasznalo/AppData/Local/Temp/claude/C--Users-Felhasznalo-OneDrive-Asztali-g-p-asszony/cf9d0848-03a4-45a6-a2ad-0e5b73d3bed3/scratchpad/step_open.png --window-size=1200,900 --virtual-time-budget=900 file:///C:/Users/Felhasznalo/OneDrive/Asztali%20g%C3%A9p/asszony/index.html?elonezet)",
+      "Bash(python -c \"pass\")",
+      "Bash(sed -i 's#</body>#<script>setTimeout\\(\\(\\)=>{[...document.querySelectorAll\\(\".ajto\"\\)].find\\(b=>b.dataset.nap==\"3\"\\).click\\(\\);},50\\);</script>\\\\n</body>#' /c/Users/Felhasznalo/AppData/Local/Temp/claude/C--Users-Felhasznalo-OneDrive-Asztali-g-p-asszony/cf9d0848-03a4-45a6-a2ad-0e5b73d3bed3/scratchpad/verify_index.html)",
+      "Bash('/c/Program Files \\(x86\\)/Microsoft/Edge/Application/msedge.exe' --headless --disable-gpu --screenshot=/c/Users/Felhasznalo/AppData/Local/Temp/claude/C--Users-Felhasznalo-OneDrive-Asztali-g-p-asszony/cf9d0848-03a4-45a6-a2ad-0e5b73d3bed3/scratchpad/content_fix.png --window-size=1200,900 --virtual-time-budget=900 file:///C:/Users/Felhasznalo/OneDrive/Asztali%20g%C3%A9p/asszony/index.html?elonezet)",
+      "Bash(git --version)",
+      "Bash(gh --version)",
+      "Bash(gh auth *)",
+      "Bash(git config *)",
+      "Bash(git commit -m ' *)",
+      "Bash(git remote *)",
+      "Bash(git branch *)",
+      "Bash(git push *)",
+      "Bash(git credential *)",
+      "WebFetch(domain:joomartinimre.github.io)"
+    ]
+  }
+}
