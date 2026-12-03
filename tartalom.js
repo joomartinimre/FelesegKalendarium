@@ -32,6 +32,15 @@ window.TARTALOM = {
       szoveg: "11 hónappal ezelőtt, még azt ünnepeltem, hogy küldtél egy reel-t. Ma már azt ünneplem mindennap, hogy vagy nekem ❤️",
       kep: "kepek/01.png",
     },
+    4: {
+      cim: "Szivecske",
+      szoveg: "Remélem ez is olyan szerencsét fog hozni, ahogy te hozol nekem" + "\n" + "Mióta vagy, mindennap érzem, hogy megáldott a szerencse❤️ "
+    },
+    5: {
+      cim: "Az elsők",
+      szoveg: "Az első album, amiről meséltem neked, és azóta se hagytam abba a szerenádot neked❤️",
+      link: { szoveg: "", url: "https://www.youtube.com/watch?v=0bUulcReyf0&list=PL5J0zI8FxiWOHU6gpMiIHLXMpKbNZhdrt&index=3"}
+    },
     // 4: { cim: "", szoveg: "" },
     // ...
     // 24: { cim: "Boldog karácsonyt! ❤️", szoveg: "" },
