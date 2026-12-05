@@ -39,9 +39,18 @@ window.TARTALOM = {
     5: {
       cim: "Az elsők",
       szoveg: "Az első album, amiről meséltem neked, és azóta se hagytam abba a szerenádot neked❤️",
-      link: { szoveg: "", url: "https://www.youtube.com/watch?v=0bUulcReyf0&list=PL5J0zI8FxiWOHU6gpMiIHLXMpKbNZhdrt&index=3"}
+      link: { szoveg: "", url: "https://www.youtube.com/watch?v=0bUulcReyf0&list=PL5J0zI8FxiWOHU6gpMiIHLXMpKbNZhdrt&index=3"},
     },
-    // 4: { cim: "", szoveg: "" },
+    6: {
+       cim: "Mikulás-nap 🎅",
+       szoveg: "Ma a Mikulás téged kér meg valamire: segíts megtölteni a zsákját!❤️",
+        link: { szoveg: "Játssz a Mikulással!", url: "mikulas.html" },
+      },
+    7: {
+      cim: "Emlékszel?",
+      szoveg: "Bár ez a kép 8.án készült, a 7-es már nekem is a szerencseszámom❤️",
+      kep: "kepek/07.jpg",
+    },
     // ...
     // 24: { cim: "Boldog karácsonyt! ❤️", szoveg: "" },
   },

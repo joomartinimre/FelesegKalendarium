@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Mikulás-zsák</title>
+<style>
+:root{--night:#24101c;--red:#c8202f;--snow:#fbf6f0;--gold:#f2b84b}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--night);color:var(--snow);font-family:Georgia,"Times New Roman",serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#game{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.overlay{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;background:rgba(36,16,28,.9)}
+.overlay[hidden]{display:none}
+h1{font-size:2.1rem;line-height:1.15}
+p{max-width:30ch;line-height:1.5;font-size:1.05rem}
+.legend{font-size:1.15rem;line-height:1.7}
+.btn{font:inherit;font-size:1.1rem;padding:.8em 1.7em;border:2px solid var(--red);border-radius:999px;background:var(--red);color:var(--snow);text-decoration:none;cursor:pointer}
+.btn.alt{background:transparent;border-color:var(--gold);color:var(--gold)}
+.btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.row{display:flex;flex-direction:column;gap:12px;align-items:center}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div class="overlay" id="start">
+  <h1>Mikulás-zsák</h1>
+  <p>Húzd az ujjadat jobbra-balra, és fogd el a lehulló finomságokat a zsákkal!</p>
+  <div class="legend">🍫 +3 &nbsp; 🍪 +2 &nbsp; 🍬 +1<br>🥔 virgács helyett krumpli: −1 élet</div>
+  <button class="btn" id="startBtn">Indulás</button>
+</div>
+
+<div class="overlay" id="end" hidden>
+  <h1 id="endTitle"></h1>
+  <p id="endText"></p>
+  <div class="row">
+    <a class="btn" id="backBtn" href="index.html" hidden>Vissza a naptárhoz</a>
+    <button class="btn alt" id="againBtn">Újra</button>
+  </div>
+</div>
+
+<script>
+// ---- Itt állíthatsz mindent ----
+const CONFIG = {
+  DURATION: 45,            // másodperc
+  WIN_SCORE: 45,           // ennyi pont kell a nyeréshez
+  LIVES: 3,
+  BACK_URL: 'index.html',  // ide vezet a "Vissza a naptárhoz" gomb
+  STORAGE_KEY: 'advent-nap6',
+  WIN_TITLE: 'Boldog Mikulást!',
+  WIN_TEXT: 'Megtelt a zsák! Ide írd be a nyereményt vagy az üzenetet.',
+  LOSE_TITLE: 'Majdnem!',
+  LOSE_TEXT: 'Még egy próba, és megtelik a zsák.'
+};
+// --------------------------------
+
+const cv = document.getElementById('game'), ctx = cv.getContext('2d');
+const $ = id => document.getElementById(id);
+const TYPES = [
+  {e:'🍫', pts:3, w:2}, {e:'🍪', pts:2, w:3}, {e:'🍬', pts:1, w:4}, {e:'🥔', bad:true, w:2}
+];
+const WSUM = TYPES.reduce((a, t) => a + t.w, 0);
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let W, H, dpr, itemSize;
+let sack = {x: 0, w: 100, h: 80, y: 0}, targetX = 0;
+let items = [], floaters = [], flakes = [];
+let score, lives, timeLeft, spawnT, running = false, last = 0;
+
+function resize() {
+  dpr = window.devicePixelRatio || 1;
+  W = innerWidth; H = innerHeight;
+  cv.width = W * dpr; cv.height = H * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  sack.w = Math.min(Math.max(W * 0.26, 80), 130);
+  sack.h = sack.w * 0.85;
+  sack.y = H - sack.h - Math.max(H * 0.06, 24);
+  itemSize = Math.min(Math.max(W * 0.11, 36), 54);
+  targetX = sack.x = Math.min(Math.max(sack.x || W / 2, sack.w / 2), W - sack.w / 2);
+  flakes = reduceMotion ? [] : Array.from({length: 45}, () => ({
+    x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 2, s: 15 + Math.random() * 30
+  }));
+}
+addEventListener('resize', resize);
+
+function setTarget(x) { targetX = Math.min(Math.max(x, sack.w / 2), W - sack.w / 2); }
+cv.addEventListener('pointerdown', e => setTarget(e.clientX));
+cv.addEventListener('pointermove', e => setTarget(e.clientX));
+addEventListener('keydown', e => {
+  if (e.key === 'ArrowLeft') setTarget(targetX - 50);
+  if (e.key === 'ArrowRight') setTarget(targetX + 50);
+});
+
+function pick() {
+  let r = Math.random() * WSUM;
+  for (const t of TYPES) { if ((r -= t.w) < 0) return t; }
+  return TYPES[2];
+}
+
+function start() {
+  score = 0; lives = CONFIG.LIVES; timeLeft = CONFIG.DURATION; spawnT = 0.3;
+  items = []; floaters = []; running = true; last = performance.now();
+  $('start').hidden = true; $('end').hidden = true;
+  requestAnimationFrame(loop);
+}
+
+function finish(won) {
+  running = false;
+  $('endTitle').textContent = won ? CONFIG.WIN_TITLE : CONFIG.LOSE_TITLE;
+  $('endText').textContent = (won ? CONFIG.WIN_TEXT : CONFIG.LOSE_TEXT) + ' (Pontod: ' + score + ')';
+  $('backBtn').hidden = !won;
+  $('backBtn').href = CONFIG.BACK_URL;
+  $('end').hidden = false;
+  try {
+    const old = JSON.parse(localStorage.getItem(CONFIG.STORAGE_KEY) || '{}');
+    localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify({
+      won: old.won || won, best: Math.max(old.best || 0, score)
+    }));
+  } catch (e) {}
+}
+
+function loop(now) {
+  if (!running) return;
+  const dt = Math.min((now - last) / 1000, 0.05); last = now;
+  update(dt); draw();
+  requestAnimationFrame(loop);
+}
+
+function update(dt) {
+  timeLeft -= dt;
+  const progress = 1 - Math.max(timeLeft, 0) / CONFIG.DURATION;
+  sack.x += (targetX - sack.x) * Math.min(1, dt * 18);
+
+  spawnT -= dt;
+  if (spawnT <= 0) {
+    spawnT = 0.8 - 0.35 * progress + Math.random() * 0.2;
+    const t = pick();
+    items.push({t, x: itemSize + Math.random() * (W - itemSize * 2), y: -itemSize,
+      v: H * (0.28 + 0.2 * progress) * (0.85 + Math.random() * 0.3), ph: Math.random() * 6});
+  }
+
+  for (let i = items.length - 1; i >= 0; i--) {
+    const it = items[i];
+    it.y += it.v * dt;
+    const caught = it.y + itemSize * 0.4 > sack.y && it.y < sack.y + sack.h * 0.5 &&
+                   Math.abs(it.x - sack.x) < sack.w / 2 + itemSize * 0.2;
+    if (caught) {
+      if (it.t.bad) { lives--; floaters.push({x: it.x, y: sack.y, txt: '−1 ❤️', life: 0.8}); }
+      else { score += it.t.pts; floaters.push({x: it.x, y: sack.y, txt: '+' + it.t.pts, life: 0.8}); }
+      items.splice(i, 1);
+    } else if (it.y > H + itemSize) items.splice(i, 1);
+  }
+
+  for (let i = floaters.length - 1; i >= 0; i--) {
+    floaters[i].life -= dt; floaters[i].y -= 50 * dt;
+    if (floaters[i].life <= 0) floaters.splice(i, 1);
+  }
+  for (const f of flakes) { f.y += f.s * dt; if (f.y > H) { f.y = -4; f.x = Math.random() * W; } }
+
+  if (score >= CONFIG.WIN_SCORE) finish(true);
+  else if (lives <= 0 || timeLeft <= 0) finish(false);
+}
+
+function rr(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+
+function drawSack() {
+  const w = sack.w, h = sack.h, x = sack.x - w / 2, y = sack.y;
+  ctx.fillStyle = '#c8202f';
+  rr(x + w * 0.05, y + h * 0.2, w * 0.9, h * 0.8, w * 0.28); ctx.fill();
+  ctx.fillStyle = '#fbf6f0';
+  rr(x, y + h * 0.08, w, h * 0.2, h * 0.1); ctx.fill();
+  ctx.fillStyle = '#f2b84b';
+  ctx.beginPath(); ctx.arc(sack.x, y + h * 0.18, h * 0.07, 0, 6.3); ctx.fill();
+}
+
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#24101c'); g.addColorStop(1, '#4a1a2c');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+  ctx.fillStyle = 'rgba(251,246,240,.55)';
+  for (const f of flakes) { ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.3); ctx.fill(); }
+
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = itemSize + 'px serif';
+  for (const it of items) {
+    ctx.save(); ctx.translate(it.x, it.y); ctx.rotate(Math.sin(it.y / 60 + it.ph) * 0.25);
+    ctx.fillText(it.t.e, 0, 0); ctx.restore();
+  }
+  drawSack();
+
+  ctx.fillStyle = '#f2b84b'; ctx.font = 'bold 20px Georgia, serif';
+  for (const f of floaters) { ctx.globalAlpha = Math.max(f.life / 0.8, 0); ctx.fillText(f.txt, f.x, f.y); }
+  ctx.globalAlpha = 1;
+
+  ctx.fillStyle = '#fbf6f0'; ctx.font = '20px Georgia, serif';
+  ctx.textAlign = 'left';  ctx.fillText('Pont: ' + score + ' / ' + CONFIG.WIN_SCORE, 16, 30);
+  ctx.textAlign = 'center'; ctx.fillText(Math.ceil(Math.max(timeLeft, 0)) + ' mp', W / 2 + 20, 30);
+  ctx.textAlign = 'right'; ctx.fillText('❤️'.repeat(Math.max(lives, 0)), W - 16, 30);
+}
+
+$('startBtn').addEventListener('click', start);
+$('againBtn').addEventListener('click', start);
+resize();
+</script>
+</body>
+</html>
