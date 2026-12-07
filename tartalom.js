@@ -51,6 +51,19 @@ window.TARTALOM = {
       szoveg: "Bár ez a kép 8.án készült, a 7-es már nekem is a szerencseszámom❤️",
       kep: "kepek/07.jpg",
     },
+     8: {
+      cim: "Egy kupon neked",
+      kupon: "Egy lábmasszázs",
+    },
+     9: {
+      cim: "Emlékszel?",
+      szoveg: "Első alkalom, hogy találkoztam a barátaiddal",
+      kep: "kepek/09.jpg",
+    },
+    10: {
+      cim: "Édesem❤️",
+      szoveg: "Egy kis apróság, hogy édesebbé tegyem a napod, ahogyan te teszed mindennap!",
+    },
     // ...
     // 24: { cim: "Boldog karácsonyt! ❤️", szoveg: "" },
   },
