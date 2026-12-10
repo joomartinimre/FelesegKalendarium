@@ -64,6 +64,12 @@ window.TARTALOM = {
       cim: "Édesem❤️",
       szoveg: "Egy kis apróság, hogy édesebbé tegyem a napod, ahogyan te teszed mindennap!",
     },
+    11: {
+      cim: "Emlékszel?",
+      szoveg: "Amikor egy új kedvenc születik",
+      link: { szoveg: "", url: "https://youtube.com/shorts/tWNZ1AJRLYw?feature=share"},
+    },
+    
     // ...
     // 24: { cim: "Boldog karácsonyt! ❤️", szoveg: "" },
   },
