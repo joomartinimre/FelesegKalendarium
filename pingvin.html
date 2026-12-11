@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Pingvin Étterem</title>
+<style>
+:root{--ink:#12303f;--red:#c8202f;--gold:#f2b84b;--snow:#fbf6f0}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--ink);color:var(--snow);font-family:Georgia,"Times New Roman",serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#game{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.overlay{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center;background:rgba(18,48,63,.95);overflow:auto}
+.overlay[hidden]{display:none}
+h1{font-size:1.9rem;line-height:1.15}
+p{max-width:32ch;line-height:1.5}
+.steps{text-align:left;line-height:1.55;max-width:32ch}
+.btn{font:inherit;font-size:1.1rem;padding:.8em 1.7em;border:2px solid var(--red);border-radius:999px;background:var(--red);color:var(--snow);text-decoration:none;cursor:pointer}
+.btn.alt{background:transparent;border-color:var(--gold);color:var(--gold)}
+.btn:disabled{opacity:.35;cursor:default}
+.btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#items{display:flex;flex-direction:column;gap:10px;width:min(100%,380px)}
+.it{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;padding:10px 14px;border:1px solid rgba(242,184,75,.4);border-radius:14px;background:rgba(251,246,240,.06)}
+.it .btn{font-size:.95rem;padding:.5em 1em;white-space:nowrap}
+.it small{opacity:.75}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div class="overlay" id="start">
+  <h1>🐧 Pingvin Étterem</h1>
+  <div class="steps">
+    1. Koppints egy pingvinre a sorban, majd egy üres asztalra.<br>
+    2. Koppints az asztalra: rendelés felvétele (📝).<br>
+    3. Kész étel a pulton: koppints rá, majd az asztalra.<br>
+    4. Evés után koppints az asztalra a 💰-ért.<br>
+    <b>Gyorsaság = nagyobb borravaló. A napi bevételből a boltban fejleszthetsz!</b>
+  </div>
+  <button class="btn" id="startBtn"></button>
+</div>
+
+<div class="overlay" id="shop" hidden>
+  <h1 id="shTitle"></h1>
+  <p id="shText"></p>
+  <p><b id="wal"></b></p>
+  <div id="items"></div>
+  <button class="btn" id="shGo"></button>
+</div>
+
+<div class="overlay" id="end" hidden>
+  <h1 id="endTitle"></h1>
+  <p id="endText"></p>
+  <a class="btn" id="backBtn" href="index.html">Vissza a naptárhoz</a>
+  <button class="btn alt" id="againBtn">Játssz újra</button>
+</div>
+
+<script>
+// ---- Itt állíthatsz mindent ----
+const CFG = {
+  DAYS: [
+    {tables: 3, goal: 110, spawn: 6.5, dur: 60},
+    {tables: 4, goal: 180, spawn: 5.2, dur: 60},
+    {tables: 5, goal: 250, spawn: 4.4, dur: 60},
+    {tables: 6, goal: 330, spawn: 3.8, dur: 60},
+    {tables: 6, goal: 420, spawn: 3.4, dur: 60}
+  ],
+  LIVES: 3,
+  BACK_URL: 'index.html',
+  KEY: 'advent-pingvin',
+  WIN_TITLE: 'Te vagy a Pingvin Étterem királynője!',
+  WIN_TEXT: 'Mind az öt napot teljesítetted. Büszke vagyok!'
+};
+const DISHES = [{e:'🍪',p:8},{e:'☕',p:10},{e:'🍰',p:14},{e:'🥧',p:20},{e:'🍷',p:26}];
+const UPS = [
+  {k:'pat', n:'🪑 Kényelmes székek', d:'Türelmesebb vendégek', c:50, max:3},
+  {k:'cook',n:'👩‍🍳 Gyorsabb szakács', d:'Hamarabb készül az étel', c:60, max:3},
+  {k:'tip', n:'😊 Mosolygós kiszolgálás', d:'Nagyobb borravaló', c:50, max:3},
+  {k:'menu',n:'📖 Bővebb étlap', d:'Új, drágább ételek', c:90, max:2}
+];
+// --------------------------------
+
+const cv = document.getElementById('game'), ctx = cv.getContext('2d');
+const $ = id => document.getElementById(id);
+let S = {day: 0, wallet: 0, won: false, up: {pat: 0, cook: 0, tip: 0, menu: 0}};
+try { Object.assign(S, JSON.parse(localStorage.getItem(CFG.KEY) || '{}')); } catch (e) {}
+const save = () => { try { localStorage.setItem(CFG.KEY, JSON.stringify(S)); } catch (e) {} };
+if (S.day >= CFG.DAYS.length) S.day = 0;
+
+let W, H, dpr, hudH, qs = [], cells = [], cslots = [], counterY, counterH, flakes = [], T = 0, snd = true, AC;
+let money, lives, tLeft, spawnT, queue, tables, orders, hand, selected, floaters, running = false, last = 0;
+
+function beep(f, d = .09, type = 'sine') {
+  if (!snd) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.type = type; o.frequency.value = f; g.gain.value = .06; o.connect(g); g.connect(AC.destination);
+    o.start(); g.gain.exponentialRampToValueAtTime(.0001, AC.currentTime + d); o.stop(AC.currentTime + d);
+  } catch (e) {}
+}
+
+function layout() {
+  const d = CFG.DAYS[S.day], NT = d.tables;
+  hudH = 56;
+  const qh = Math.min(Math.max(H * 0.11, 64), 84);
+  counterH = Math.min(Math.max(H * 0.15, 84), 120); counterY = H - counterH;
+  qs = [0, 1, 2].map(i => ({x: i * W / 3, y: hudH + 12, w: W / 3, h: qh}));
+  const top = hudH + qh + 20, bot = counterY - 6, rows = Math.ceil(NT / 2), gap = 8;
+  const cw = Math.min((W - gap * 3) / 2, 190), ch = Math.min((bot - top - gap * (rows - 1)) / rows, 150);
+  const y0 = top + (bot - top - (rows * ch + gap * (rows - 1))) / 2;
+  cells = [];
+  for (let i = 0; i < NT; i++) {
+    const r = Math.floor(i / 2), single = r === rows - 1 && NT % 2 === 1;
+    cells.push({x: single ? (W - cw) / 2 : (i % 2 ? W / 2 + gap / 2 : W / 2 - gap / 2 - cw), y: y0 + r * (ch + gap), w: cw, h: ch});
+  }
+  cslots = Array.from({length: 7}, (_, j) => ({x: j * W / 7, y: counterY, w: W / 7, h: counterH}));
+}
+function resize() {
+  dpr = window.devicePixelRatio || 1; W = innerWidth; H = innerHeight;
+  cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  flakes = Array.from({length: 30}, () => ({x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 2, s: 12 + Math.random() * 25}));
+  layout();
+}
+addEventListener('resize', resize);
+
+const COLS = ['#c8202f', '#2f7d4f', '#f2b84b', '#3b6fb6'];
+function newCustomer() {
+  const m = DISHES.slice(0, 3 + S.up.menu);
+  return {state: 'queue', pat: 1, dish: m[Math.floor(Math.random() * m.length)], col: COLS[Math.floor(Math.random() * 4)], hat: Math.random() < 0.5};
+}
+function say(x, y, txt) { floaters.push({x, y, txt, life: 0.9}); }
+
+function startDay() {
+  const d = CFG.DAYS[S.day];
+  money = 0; lives = CFG.LIVES; tLeft = d.dur; spawnT = 0.5;
+  queue = [newCustomer()]; orders = []; hand = null; selected = null; floaters = [];
+  layout(); tables = cells.map(() => ({c: null}));
+  running = true; last = performance.now();
+  $('start').hidden = $('shop').hidden = $('end').hidden = true;
+  requestAnimationFrame(loop);
+}
+
+function shop(title, text, btn, fn) {
+  running = false;
+  $('shTitle').textContent = title; $('shText').textContent = text;
+  $('shGo').textContent = btn; $('shGo').onclick = fn;
+  renderShop(); $('shop').hidden = false;
+}
+function renderShop() {
+  $('wal').textContent = '💰 Pénztárca: ' + S.wallet + ' Ft';
+  $('items').innerHTML = UPS.map(u => {
+    const l = S.up[u.k], cost = u.c * (l + 1);
+    return '<div class="it"><div><b>' + u.n + '</b><br><small>' + u.d + '</small><br>' + '●'.repeat(l) + '○'.repeat(u.max - l) +
+      '</div><button class="btn alt" data-k="' + u.k + '"' + (l >= u.max || S.wallet < cost ? ' disabled' : '') + '>' +
+      (l >= u.max ? 'Kész' : cost + ' Ft') + '</button></div>';
+  }).join('');
+}
+$('items').addEventListener('click', e => {
+  const k = e.target.dataset && e.target.dataset.k; if (!k) return;
+  const u = UPS.find(x => x.k === k), cost = u.c * (S.up[k] + 1);
+  if (S.up[k] < u.max && S.wallet >= cost) { S.wallet -= cost; S.up[k]++; save(); beep(784); renderShop(); }
+});
+
+function endDay(closed) {
+  const d = CFG.DAYS[S.day], ok = !closed && money >= d.goal;
+  S.wallet += ok ? money : Math.floor(money / 2);
+  if (ok && S.day === CFG.DAYS.length - 1) {
+    S.won = true; S.day = 0; save(); running = false;
+    $('endTitle').textContent = CFG.WIN_TITLE; $('endText').textContent = CFG.WIN_TEXT; $('backBtn').href = CFG.BACK_URL;
+    $('end').hidden = false; [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, .2), i * 130));
+  } else if (ok) {
+    S.day++; save(); [523, 659, 784].forEach((f, i) => setTimeout(() => beep(f, .15), i * 120));
+    shop('Nap kész! 🎉', money + ' Ft bevétel. Költsd fejlesztésekre, mielőtt kinyitsz holnap!', 'Következő nap', startDay);
+  } else {
+    save();
+    shop(closed ? 'Bezárt az étterem 😢' : 'Ma nem sikerült', 'A bevétel fele (' + Math.floor(money / 2) + ' Ft) a pénztárcádba került. Fejleszthetsz, majd próbáld újra!', 'Újra ugyanez a nap', startDay);
+  }
+}
+$('againBtn').addEventListener('click', () => { $('end').hidden = true; startDay(); });
+
+function anger(x, y) { lives--; say(x, y, '😡'); beep(150, .2, 'sawtooth'); }
+function cellCenter(i) { const c = cells[i]; return [c.x + c.w / 2, c.y + c.h * 0.3]; }
+function leave(i) {
+  const [x, y] = cellCenter(i); anger(x, y);
+  orders = orders.filter(o => { if (o.table === i) { if (hand === o) hand = null; return false; } return true; });
+  tables[i].c = null;
+}
+
+function update(dt) {
+  T += dt;
+  const pm = 1 - 0.15 * S.up.pat;
+  for (const f of flakes) { f.y += f.s * dt; if (f.y > H) { f.y = -4; f.x = Math.random() * W; } }
+  if (tLeft > 0) {
+    tLeft -= dt; spawnT -= dt;
+    if (spawnT <= 0) {
+      if (queue.length < 3) { queue.push(newCustomer()); spawnT = CFG.DAYS[S.day].spawn * (0.8 + Math.random() * 0.4); }
+      else spawnT = 1;
+    }
+  }
+  for (let i = queue.length - 1; i >= 0; i--) {
+    queue[i].pat -= dt / 22 * pm;
+    if (queue[i].pat <= 0) { const c = queue.splice(i, 1)[0]; if (selected === c) selected = null; anger(qs[i].x + qs[i].w / 2, qs[i].y + 30); }
+  }
+  tables.forEach((t, i) => {
+    const c = t.c; if (!c) return;
+    if (c.state === 'order') c.pat -= dt / 15 * pm;
+    else if (c.state === 'cook') c.pat -= dt / 35 * pm;
+    else if (c.state === 'food') c.pat -= dt / 22 * pm;
+    else if (c.state === 'eat') {
+      c.eatT -= dt;
+      if (c.eatT <= 0) { c.state = 'paid'; c.amt = c.dish.p + Math.round((4 + 16 * c.fast) * (1 + 0.3 * S.up.tip)); beep(1000, .06); }
+    }
+    if (c.pat <= 0 && (c.state === 'order' || c.state === 'cook' || c.state === 'food')) leave(i);
+  });
+  for (const o of orders) if (o.st === 'cook') {
+    o.t -= dt;
+    if (o.t <= 0) { o.st = 'ready'; beep(700, .08); const c = tables[o.table].c; if (c) { c.state = 'food'; c.pat = 1; } }
+  }
+  for (let i = floaters.length - 1; i >= 0; i--) { floaters[i].life -= dt; floaters[i].y -= 40 * dt; if (floaters[i].life <= 0) floaters.splice(i, 1); }
+  if (lives <= 0) { endDay(true); return; }
+  if (tLeft <= 0 && !queue.length && tables.every(t => !t.c)) endDay(false);
+}
+
+const inR = (r, x, y) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
+
+function tableTap(i) {
+  const t = tables[i], c = t.c, [cx, cy] = cellCenter(i);
+  if (!c) {
+    if (!queue.length) return;
+    const n = queue.includes(selected) ? selected : queue[0];
+    queue.splice(queue.indexOf(n), 1); selected = null;
+    n.state = 'order'; n.pat = 1; t.c = n; beep(440);
+  } else if (c.state === 'order') {
+    c.state = 'cook'; beep(520);
+    orders.push({table: i, dish: c.dish, st: 'cook', t: (3 + Math.random() * 2) * (1 - 0.2 * S.up.cook)});
+  } else if (c.state === 'food' && hand && hand.table === i) {
+    c.fast = Math.max(c.pat, 0); c.state = 'eat'; c.eatT = 4; beep(660);
+    orders.splice(orders.indexOf(hand), 1); hand = null;
+  } else if (c.state === 'paid') {
+    money += c.amt; say(cx, cy, '+' + c.amt + ' Ft'); t.c = null; beep(880); setTimeout(() => beep(1175, .12), 70);
+  }
+}
+
+cv.addEventListener('pointerdown', e => {
+  if (!running) return;
+  const x = e.clientX, y = e.clientY;
+  if (x > W - 40 && y < 40) { snd = !snd; return; }
+  for (let i = 0; i < queue.length; i++) if (inR(qs[i], x, y)) { selected = selected === queue[i] ? null : queue[i]; return; }
+  for (let i = 0; i < cells.length; i++) if (inR(cells[i], x, y)) { tableTap(i); return; }
+  const shown = orders.filter(o => o !== hand);
+  for (let j = 1; j < 7; j++) if (inR(cslots[j], x, y)) { const o = shown[j - 1]; if (o && o.st === 'ready') { hand = o; beep(600, .05); } return; }
+});
+
+function loop(now) {
+  if (!running) return;
+  const dt = Math.min((now - last) / 1000, 0.05); last = now;
+  update(dt); if (running) draw();
+  requestAnimationFrame(loop);
+}
+
+function rr(x, y, w, h, r) {
+  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+function el(x, y, rx, ry, col) { ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, 6.3); ctx.fill(); }
+function emoji(s, x, y, size) { ctx.font = size + 'px serif'; ctx.fillText(s, x, y); }
+function bar(x, y, w, v) {
+  ctx.fillStyle = 'rgba(18,48,63,.25)'; rr(x, y, w, 6, 3); ctx.fill();
+  ctx.fillStyle = v > 0.5 ? '#3a9d5d' : v > 0.25 ? '#f2b84b' : '#c8202f';
+  rr(x, y, Math.max(w * v, 0), 6, 3); ctx.fill();
+}
+
+function peng(x, y, s, c, mood) {
+  const bob = Math.sin(T * 3 + x) * s * 0.012;
+  y += bob;
+  el(x - s * .17, y + s * .45, s * .12, s * .05, '#f28c28'); el(x + s * .17, y + s * .45, s * .12, s * .05, '#f28c28');
+  el(x - s * .3, y + s * .05, s * .09, s * .25, '#1d2b3a'); el(x + s * .3, y + s * .05, s * .09, s * .25, '#1d2b3a');
+  el(x, y, s * .34, s * .45, '#1d2b3a'); el(x, y + s * .09, s * .22, s * .32, '#fff');
+  ctx.fillStyle = c.col; rr(x - s * .26, y - s * .06, s * .52, s * .1, s * .05); ctx.fill();
+  el(x - s * .1, y - s * .2, s * .05, s * .06, '#fff'); el(x + s * .1, y - s * .2, s * .05, s * .06, '#fff');
+  el(x - s * .1, y - s * .19, s * .028, s * .035, '#12303f'); el(x + s * .1, y - s * .19, s * .028, s * .035, '#12303f');
+  el(x, y - s * .1, s * .08, s * .045, '#f28c28');
+  if (mood < 0.3) { ctx.strokeStyle = '#c8202f'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - s * .17, y - s * .3); ctx.lineTo(x - s * .04, y - s * .25); ctx.moveTo(x + s * .17, y - s * .3); ctx.lineTo(x + s * .04, y - s * .25); ctx.stroke(); }
+  if (c.hat) {
+    ctx.fillStyle = '#c8202f'; ctx.beginPath(); ctx.moveTo(x - s * .22, y - s * .34); ctx.lineTo(x + s * .08, y - s * .66); ctx.lineTo(x + s * .22, y - s * .34); ctx.closePath(); ctx.fill();
+    el(x, y - s * .35, s * .26, s * .045, '#fff'); el(x + s * .08, y - s * .66, s * .05, s * .05, '#fff');
+  }
+}
+
+function draw() {
+  const d = CFG.DAYS[S.day];
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#d9eef2'); g.addColorStop(1, '#a9d2e0');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = 'rgba(255,255,255,.7)'; for (const f of flakes) { ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.3); ctx.fill(); }
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+
+  ctx.fillStyle = '#12303f'; ctx.fillRect(0, 0, W, hudH - 12);
+  ctx.fillStyle = '#fbf6f0'; ctx.font = '17px Georgia, serif';
+  ctx.textAlign = 'left'; ctx.fillText('Nap ' + (S.day + 1) + '/' + CFG.DAYS.length, 12, 18);
+  ctx.textAlign = 'center'; ctx.fillText('💰 ' + money + ' / ' + d.goal + ' Ft', W / 2, 18);
+  ctx.textAlign = 'right'; ctx.fillText('❤️'.repeat(Math.max(lives, 0)), W - 40, 18); emoji(snd ? '🔊' : '🔇', W - 18, 18, 17);
+  ctx.fillStyle = 'rgba(251,246,240,.2)'; ctx.fillRect(12, 32, W - 24, 5);
+  ctx.fillStyle = tLeft > 0 ? '#f2b84b' : '#c8202f'; ctx.fillRect(12, 32, (W - 24) * Math.max(tLeft, 0) / d.dur, 5);
+  for (let x = 10; x < W; x += 26) {
+    const i = x / 26 | 0; ctx.globalAlpha = .55 + .45 * Math.sin(T * 3 + i);
+    ctx.fillStyle = COLS[i % 4]; ctx.beginPath(); ctx.arc(x, hudH - 6 + Math.sin(x / 40) * 2, 4, 0, 6.3); ctx.fill();
+  }
+  ctx.globalAlpha = 1; ctx.textAlign = 'center';
+
+  queue.forEach((c, i) => {
+    const s = qs[i], cx = s.x + s.w / 2;
+    if (c === selected) { ctx.strokeStyle = '#f2b84b'; ctx.lineWidth = 3; rr(s.x + 6, s.y, s.w - 12, s.h, 12); ctx.stroke(); }
+    peng(cx, s.y + s.h * 0.45, 46, c, c.pat); emoji('🪑', cx + 28, s.y + s.h * 0.2, 18);
+    bar(cx - 24, s.y + s.h - 10, 48, c.pat);
+  });
+
+  cells.forEach((r, i) => {
+    const c = tables[i].c, cx = r.x + r.w / 2, ps = Math.min(r.h * 0.52, 62);
+    ctx.fillStyle = '#7a4f31'; rr(r.x + 6, r.y + r.h * 0.52, r.w - 12, r.h * 0.46, 14); ctx.fill();
+    ctx.fillStyle = '#b98558'; rr(r.x + 6, r.y + r.h * 0.52, r.w - 12, r.h * 0.34, 14); ctx.fill();
+    ctx.fillStyle = '#f2b84b'; ctx.beginPath(); ctx.arc(r.x + 22, r.y + r.h * 0.84, 10, 0, 6.3); ctx.fill();
+    ctx.fillStyle = '#12303f'; ctx.font = 'bold 13px Georgia, serif'; ctx.fillText(i + 1, r.x + 22, r.y + r.h * 0.84);
+    if (!c) { if (selected) { ctx.strokeStyle = '#f2b84b'; ctx.lineWidth = 3; ctx.setLineDash([6, 5]); rr(r.x + 2, r.y + 2, r.w - 4, r.h - 4, 14); ctx.stroke(); ctx.setLineDash([]); } return; }
+    peng(cx, r.y + r.h * 0.27, ps, c, c.state === 'eat' || c.state === 'paid' ? 1 : c.pat);
+    const icon = {order: '📝', cook: '⏳', food: c.dish.e, eat: '😋', paid: '💰'}[c.state], bx = cx + ps * 0.75, by = r.y + r.h * 0.1;
+    ctx.fillStyle = '#fbf6f0'; ctx.beginPath(); ctx.arc(bx, by, ps * 0.32, 0, 6.3); ctx.fill();
+    emoji(icon, bx, by, ps * 0.42);
+    if (c.state === 'order' || c.state === 'cook' || c.state === 'food') bar(cx - r.w * 0.22, r.y + r.h * 0.5 - 8, r.w * 0.44, c.pat);
+    if (c.state === 'eat') emoji(c.dish.e, cx, r.y + r.h * 0.7, ps * 0.6);
+    if (c.state === 'paid') { ctx.fillStyle = '#12303f'; ctx.font = 'bold 18px Georgia, serif'; ctx.fillText('+' + c.amt + ' Ft', cx, r.y + r.h * 0.7); }
+  });
+
+  ctx.fillStyle = '#12303f'; ctx.fillRect(0, counterY, W, counterH);
+  ctx.fillStyle = '#c8202f'; ctx.fillRect(0, counterY, W, 4);
+  ctx.fillStyle = '#fbf6f0'; ctx.font = '12px Georgia, serif';
+  const h0 = cslots[0], hx = h0.x + h0.w / 2;
+  ctx.fillText('Kezedben', hx, counterY + 16);
+  if (hand) { emoji(hand.dish.e, hx, counterY + counterH * 0.5, 30); ctx.font = '12px Georgia, serif'; ctx.fillText(hand.table + 1 + '. asztal', hx, counterY + counterH - 12); }
+  ctx.fillText('Konyha 🍳', W / 2 + h0.w / 2, counterY + 16);
+  orders.filter(o => o !== hand).forEach((o, k) => {
+    const s = cslots[k + 1]; if (!s) return; const cx = s.x + s.w / 2;
+    if (o.st === 'ready') { ctx.fillStyle = 'rgba(242,184,75,.28)'; rr(s.x + 2, s.y + 26, s.w - 4, s.h - 32, 10); ctx.fill(); }
+    emoji(o.st === 'ready' ? o.dish.e : '⏳', cx, s.y + s.h * 0.5, 28);
+    ctx.fillStyle = '#fbf6f0'; ctx.font = '12px Georgia, serif'; ctx.fillText(o.table + 1 + '. asztal', cx, s.y + s.h - 12);
+  });
+
+  ctx.fillStyle = '#12303f'; ctx.font = 'bold 20px Georgia, serif';
+  for (const f of floaters) { ctx.globalAlpha = Math.max(f.life / 0.9, 0); ctx.fillText(f.txt, f.x, f.y); }
+  ctx.globalAlpha = 1;
+}
+
+$('startBtn').textContent = S.day > 0 ? 'Folytatás (' + (S.day + 1) + '. nap)' : 'Nyitás';
+$('startBtn').addEventListener('click', startDay);
+resize();
+</script>
+</body>
+</html>

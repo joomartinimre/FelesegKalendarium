@@ -69,7 +69,11 @@ window.TARTALOM = {
       szoveg: "Amikor egy új kedvenc születik",
       link: { szoveg: "", url: "https://youtube.com/shorts/tWNZ1AJRLYw?feature=share"},
     },
-    
+    12: {
+       cim: "Pingvin",
+       szoveg: " ❤️",
+        link: { szoveg: "Nyisd ki az éttermet!", url: "pingvin.html" },
+      },
     // ...
     // 24: { cim: "Boldog karácsonyt! ❤️", szoveg: "" },
   },
