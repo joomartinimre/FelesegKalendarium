@@ -74,6 +74,15 @@ window.TARTALOM = {
        szoveg: " ❤️",
         link: { szoveg: "Nyisd ki az éttermet!", url: "pingvin.html" },
       },
+    13: {
+      cim: "Emlékszel?",
+      szoveg: "Az első közös jégkásánk❤️",
+      kep: "kepek/13.jpg",
+    },
+    14: {
+      cim: "Egy kupon neked",
+      kupon: "Egy közös mozizás",
+    },
     // ...
     // 24: { cim: "Boldog karácsonyt! ❤️", szoveg: "" },
   },
