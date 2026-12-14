@@ -83,6 +83,20 @@ window.TARTALOM = {
       cim: "Egy kupon neked",
       kupon: "Egy közös mozizás",
     },
+    15: {
+      cim: "Forduló",
+      szoveg: "Boldog nyolc hónapot szerelmem! ❤️",
+      kep: "kepek/15.jpg",
+    },
+    16: {
+      cim: "Automata",
+      link: { szoveg: "Tekerd meg az automatát!", url: "szeretautomata.html" }
+    },
+    17: {
+      cim: "Emlékszel?",
+      szoveg: "Amiért a mai napig mondogatom, hogy süss nekem sütit😉",
+      kep: "kepek/17.jpg",
+    },
     // ...
     // 24: { cim: "Boldog karácsonyt! ❤️", szoveg: "" },
   },

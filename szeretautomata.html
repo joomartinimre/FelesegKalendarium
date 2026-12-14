@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2a0f1f">
+<title>Szeretautomata</title>
+<style>
+:root{--red:#c8202f;--gold:#f2b84b;--snow:#fbf6f0}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:14px 12px 30px;background:radial-gradient(120% 80% at 50% 0%,#5a1a38 0%,#2a0f1f 60%,#170812 100%);color:var(--snow);font-family:Georgia,"Times New Roman",serif;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+h1{font-size:1.5rem;letter-spacing:.05em;text-align:center;color:#ffe3ea;text-shadow:0 0 8px #ff7d9a,0 0 18px #ff3d6b;margin:4px 0 14px}
+#mute{position:fixed;top:10px;right:12px;border:0;background:none;font-size:1.1rem;cursor:pointer;z-index:5}
+.machine{position:relative;width:min(100%,340px)}
+.globe{position:relative;z-index:1;width:92%;aspect-ratio:1;margin:0 auto;border-radius:50%;overflow:hidden;border:4px solid rgba(255,255,255,.4);background:radial-gradient(circle at 35% 25%,rgba(255,255,255,.3),rgba(255,255,255,.04) 45%,rgba(255,255,255,.1));box-shadow:inset 0 -24px 40px rgba(0,0,0,.3),0 0 44px rgba(255,157,177,.25)}
+.globe::after{content:'';position:absolute;inset:0;border-radius:50%;pointer-events:none;background:radial-gradient(ellipse 30% 18% at 30% 18%,rgba(255,255,255,.55),transparent 70%)}
+.globe.shake{animation:gshake .12s infinite alternate}
+@keyframes gshake{from{transform:translate(-3px,1px) rotate(-1deg)}to{transform:translate(3px,-1px) rotate(1deg)}}
+.ball{position:absolute;border-radius:50%;border:1px solid rgba(0,0,0,.12);background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.85) 0 9%,transparent 22%),linear-gradient(to bottom,var(--c) 0 50%,#fbf6f0 50% 100%);box-shadow:inset -4px -5px 8px rgba(0,0,0,.25),0 2px 4px rgba(0,0,0,.3)}
+.shake .ball{animation:jig .16s infinite alternate}
+@keyframes jig{from{transform:translateY(0)}to{transform:translateY(-7px) rotate(12deg)}}
+.cap{z-index:2;pointer-events:none}
+.sticker{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-8deg);padding:12px 18px;background:var(--snow);color:var(--red);border:3px dashed var(--red);border-radius:10px;font-weight:bold;font-size:1.25rem;text-align:center;line-height:1.3;white-space:nowrap}
+.globe.empty .sticker{display:block}
+.collar{position:relative;z-index:3;width:62%;height:20px;margin:-6px auto 0;border-radius:6px;background:linear-gradient(#f1f1f1,#9a9a9a 55%,#cfcfcf)}
+.base{position:relative;z-index:3;margin-top:-4px;padding:16px 14px 18px;border-radius:20px 20px 28px 28px;display:flex;flex-direction:column;align-items:center;gap:14px;background:linear-gradient(160deg,#e03a4c,#a3162a 75%);box-shadow:0 20px 40px rgba(0,0,0,.5),inset 0 0 0 3px var(--gold),inset 0 0 0 6px rgba(0,0,0,.18)}
+.plate{padding:7px 16px;border-radius:8px;background:linear-gradient(#f6e3a1,#c9a24a);color:#4a2f10;font-weight:bold;font-size:.92rem;text-align:center}
+.knob{position:relative;width:92px;height:92px;border-radius:50%;border:4px solid #9a6b12;background:radial-gradient(circle at 35% 30%,#ffe9a8,#e0a526 60%,#b17a12);box-shadow:0 5px 0 #7a520c,0 8px 14px rgba(0,0,0,.4);cursor:pointer;transition:transform .9s cubic-bezier(.4,0,.2,1)}
+.knob::before{content:'';position:absolute;left:50%;top:10px;bottom:10px;width:14px;margin-left:-7px;border-radius:7px;background:linear-gradient(90deg,#8a5d0d,#d9a334,#8a5d0d)}
+.knob::after{content:'❤';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:1.3rem;color:var(--red);text-shadow:0 0 4px #fff}
+.knob:disabled{opacity:.45;cursor:default}
+.tray{width:72%;height:70px;display:flex;align-items:center;justify-content:center;border-radius:12px 12px 16px 16px;background:#120a0f;box-shadow:inset 0 7px 12px rgba(0,0,0,.75),0 2px 0 rgba(255,255,255,.25);color:rgba(255,255,255,.3);font-size:.78rem}
+.tray.nope{animation:gshake .08s 5 alternate}
+.tray .ball{position:static;width:46px;height:46px;cursor:pointer;animation:bounce .5s,pulse 1.3s .5s infinite}
+@keyframes bounce{from{transform:translateY(-30px)}60%{transform:translateY(5px)}}
+@keyframes pulse{50%{transform:scale(1.1)}}
+.hint{margin-top:14px;min-height:2.6em;max-width:320px;text-align:center;font-size:.92rem;line-height:1.35;color:#ffd9e0}
+.wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(10,4,8,.8);z-index:20}
+.wrap[hidden]{display:none}
+.card{width:min(100%,340px);padding:26px 22px 22px;border-radius:6px;background:var(--snow);color:#3a1a24;text-align:center;transform:rotate(-1.5deg);box-shadow:0 18px 40px rgba(0,0,0,.5);outline:2px dashed var(--red);outline-offset:-10px;animation:pop .35s}
+@keyframes pop{from{transform:scale(.7) rotate(-6deg);opacity:0}}
+.card .big{font-size:3rem}
+.card h2{margin:6px 0 10px;font-size:1.35rem}
+.card img{max-width:100%;border-radius:6px;margin-bottom:10px}
+.card p{white-space:pre-line;line-height:1.55;margin-bottom:16px}
+.card button{padding:.7em 1.6em;border:0;border-radius:999px;background:var(--red);color:var(--snow);font:1.05rem Georgia,serif;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.shake,.shake .ball,.tray .ball,.card{animation:none!important}}
+</style>
+</head>
+<body>
+<button id="mute" aria-label="Hang be/ki">🔊</button>
+<h1 id="title"></h1>
+
+<main class="machine" id="machine">
+  <div class="globe" id="globe"><div class="sticker" id="sticker"></div></div>
+  <div class="collar"></div>
+  <div class="base">
+    <div class="plate" id="plate"></div>
+    <button class="knob" id="knob" aria-label="Tekerd meg"></button>
+    <div class="tray" id="tray"></div>
+  </div>
+</main>
+<div class="hint" id="hint"></div>
+
+<div class="wrap" id="wrap" hidden>
+  <div class="card">
+    <div class="big" id="cE"></div>
+    <h2 id="cT"></h2>
+    <div id="cImg"></div>
+    <p id="cP"></p>
+    <button id="cBtn">Köszi ❤️</button>
+  </div>
+</div>
+
+<script>
+// ---- Ide írd a saját üzeneteidet ----
+const CONFIG = {
+  CIM: '❤ Szeretautomata ❤',
+  ALCIM: 'Koppints a gombra, és tekerd meg!',
+  KIFOGYOTT: 'Kifogyott a készlet! 💖',
+  // Az utolsó üzenet után megjelenő kártya. Ha nem kell, írj ide null-t.
+  VEGE: {e: '💖', cim: 'Kifogyott a készlet', szoveg: 'Mindet elolvastad. De ha bármikor úgy érzed szükséged van rá, térj vissza!'},
+  // e = emoji a kártyán, cim = cím (opcionális), szoveg = üzenet (új sor: \n), kep = opcionális kép útvonala
+  UZENETEK: [
+    {e: '💌', cim: 'Köszönet',      szoveg: 'Köszönöm, hogy melletted mindig önmagam lehetek.'},
+    {e: '💌', cim: 'Imádom',         szoveg: 'Imádom amikor önfeledten mesélsz.'},
+    {e: '💌', cim: 'Csodállak',        szoveg: 'Csodálom mennyire figyelmes vagy.'},
+    {e: '💌', cim: 'Csak úgy',        szoveg: 'Mindennél jobban zeretlek és imádlak.'},
+    {e: '💌', cim: 'Imádom',          szoveg: 'Imádom amikor összebújunk és csak ölelgetjük egymást'},
+    {e: '💌', cim: 'Csodállak',         szoveg: 'Csodálom milyen kitartó és elhatározott vagy.'},
+    {e: '💌', cim: 'Ígéret',     szoveg: 'Ígérem, hogy mindig is ott leszek melletted.'},
+    {e: '💌', cim: 'Köszönet',    szoveg: 'Köszönöm, hogy mindig számíthatok rád.'}
+  ]
+};
+// -------------------------------------
+
+const $ = id => document.getElementById(id);
+const M = CONFIG.UZENETEK, KEY = 'szeretautomata-gumi';
+const COLS = ['#e03a4c', '#f2b84b', '#3a9d5d', '#3b6fb6', '#9b59b6', '#ff8fa8', '#2fb5b0'];
+if (location.search.includes('reset')) { try { localStorage.removeItem(KEY); } catch (e) {} }
+let S = {drawn: [], pending: -1};
+try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+S.drawn = S.drawn.filter(i => i < M.length);
+if (S.pending >= M.length) S.pending = -1;
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const remaining = () => M.map((_, i) => i).filter(i => !S.drawn.includes(i) && i !== S.pending);
+const say = t => { $('hint').textContent = t; };
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+let busy = false, angle = 0, snd = true, AC;
+function beep(f, d = .08, type = 'sine') {
+  if (!snd) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.type = type; o.frequency.value = f; g.gain.value = .05; o.connect(g); g.connect(AC.destination);
+    o.start(); g.gain.exponentialRampToValueAtTime(.0001, AC.currentTime + d); o.stop(AC.currentTime + d);
+  } catch (e) {}
+}
+
+function pile(D, b) {
+  const R = D / 2 - 6, out = [];
+  for (let r = 0; ; r++) {
+    const y = D - 8 - b / 2 - r * b * 0.87, dy = y - D / 2;
+    if (y < D / 2 - R + b / 2) break;
+    const hw = Math.sqrt(Math.max(R * R - dy * dy, 0)) - b / 2;
+    if (hw < 0) break;
+    const n = Math.floor(2 * hw / b) + 1;
+    for (let k = 0; k < n; k++) out.push([D / 2 + (k - (n - 1) / 2) * b + (Math.random() - .5) * b * .08, y + (Math.random() - .5) * b * .08]);
+  }
+  return out;
+}
+function renderGlobe() {
+  const g = $('globe'), D = g.clientWidth, ids = shuffle(remaining());
+  g.querySelectorAll('.ball').forEach(e => e.remove());
+  let b = D / 6, slots = pile(D, b);
+  while (slots.length < ids.length && b > D / 20) { b -= 2; slots = pile(D, b); }
+  ids.forEach((id, k) => {
+    const s = slots[k]; if (!s) return;
+    const d = b * 0.96, el = document.createElement('div');
+    el.className = 'ball'; el.dataset.i = id;
+    el.style.cssText = 'width:' + d + 'px;height:' + d + 'px;left:' + (s[0] - d / 2) + 'px;top:' + (s[1] - d / 2) + 'px;--c:' + COLS[id % COLS.length] + ';animation-delay:' + (-Math.random() * .16) + 's';
+    g.appendChild(el);
+  });
+  g.classList.toggle('empty', !ids.length && S.pending < 0);
+}
+function plate() {
+  const n = remaining().length + (S.pending >= 0 ? 1 : 0);
+  $('plate').textContent = n ? 'Még ' + n + ' üzenet van benne' : CONFIG.KIFOGYOTT;
+  $('knob').disabled = !n;
+}
+
+function turn() {
+  if (busy) return;
+  if (S.pending >= 0) { $('tray').classList.remove('nope'); void $('tray').offsetWidth; $('tray').classList.add('nope'); beep(160, .15, 'sawtooth'); return say('Előbb nyisd ki az előzőt a tálcán! 👇'); }
+  const ids = remaining();
+  if (!ids.length) return say(CONFIG.KIFOGYOTT);
+  busy = true; say('Pörög…');
+  angle += 360; $('knob').style.transform = 'rotate(' + angle + 'deg)';
+  $('globe').classList.add('shake');
+  for (let k = 0; k < 7; k++) setTimeout(() => beep(280 + k * 25, .05, 'square'), k * 120);
+  setTimeout(() => { $('globe').classList.remove('shake'); fall(ids[Math.floor(Math.random() * ids.length)]); }, 900);
+}
+$('knob').onclick = turn;
+
+function fall(i) {
+  const m = $('machine').getBoundingClientRect(), tr = $('tray').getBoundingClientRect(), el = $('globe').querySelector('.ball[data-i="' + i + '"]');
+  let x = m.width / 2, y = m.width * 0.8, size = 40;
+  if (el) { const r = el.getBoundingClientRect(); x = r.left + r.width / 2 - m.left; y = r.top + r.height / 2 - m.top; size = r.width; el.remove(); }
+  const c = document.createElement('div'); c.className = 'ball cap';
+  c.style.cssText = 'width:' + size + 'px;height:' + size + 'px;left:' + (x - size / 2) + 'px;top:' + (y - size / 2) + 'px;--c:' + COLS[i % COLS.length];
+  $('machine').appendChild(c);
+  const dx = tr.left + tr.width / 2 - m.left - x, dy = tr.top + tr.height / 2 - m.top - y;
+  c.animate([
+    {transform: 'translate(0,0)'},
+    {transform: 'translate(' + dx * .55 + 'px,' + dy * .45 + 'px) rotate(180deg)', offset: .5},
+    {transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(360deg)'}
+  ], {duration: 950, easing: 'ease-in'}).onfinish = () => { c.remove(); beep(130, .18, 'triangle'); toTray(i); plate(); };
+}
+
+function toTray(i) {
+  S.pending = i; save();
+  const b = document.createElement('div'); b.className = 'ball'; b.style.setProperty('--c', COLS[i % COLS.length]);
+  b.onclick = () => openCard(M[i], closeMessage);
+  $('tray').textContent = ''; $('tray').appendChild(b);
+  say('Koppints a kapszulára, és olvasd el! 👇'); busy = false;
+}
+
+function openCard(it, onClose) {
+  $('cE').textContent = it.e || ''; $('cT').textContent = it.cim || ''; $('cP').textContent = it.szoveg || '';
+  $('cImg').innerHTML = it.kep ? '<img src="' + it.kep + '" alt="">' : '';
+  $('wrap').hidden = false; $('cBtn').onclick = () => { $('wrap').hidden = true; onClose && onClose(); };
+  [660, 880, 1100].forEach((f, k) => setTimeout(() => beep(f, .12), k * 90));
+}
+function closeMessage() {
+  S.drawn.push(S.pending); S.pending = -1; save();
+  $('tray').textContent = '';
+  plate();
+  if (remaining().length) return say(CONFIG.ALCIM);
+  renderGlobe(); say(CONFIG.KIFOGYOTT);
+  if (CONFIG.VEGE) setTimeout(() => openCard(CONFIG.VEGE), 500);
+}
+$('mute').onclick = () => { snd = !snd; $('mute').textContent = snd ? '🔊' : '🔇'; };
+
+$('title').textContent = CONFIG.CIM; $('sticker').textContent = CONFIG.KIFOGYOTT;
+function init() {
+  renderGlobe(); plate();
+  if (S.pending >= 0 && !busy) toTray(S.pending);
+  else say(remaining().length ? CONFIG.ALCIM : CONFIG.KIFOGYOTT);
+}
+addEventListener('resize', () => { if (!busy) renderGlobe(); });
+init();
+</script>
+</body>
+</html>
