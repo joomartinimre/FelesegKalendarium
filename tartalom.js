@@ -97,6 +97,10 @@ window.TARTALOM = {
       szoveg: "Amiért a mai napig mondogatom, hogy süss nekem sütit😉",
       kep: "kepek/17.jpg",
     },
+    18: {
+      cim: "Egy kupon neked",
+      kupon: "Úgy öltöztethetsz fel ahogy akarsz!",
+    },
     // ...
     // 24: { cim: "Boldog karácsonyt! ❤️", szoveg: "" },
   },

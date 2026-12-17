@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Pizzéria</title>
+<style>
+:root{--red:#d6382b;--gold:#f2b84b;--cream:#fbf6f0;--ink:#3a1a12}
+*{box-sizing:border-box;margin:0}
+html,body{min-height:100%;background:linear-gradient(#3b1b12,#1f0d09) fixed;color:var(--cream);font-family:Georgia,"Times New Roman",serif;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+#app{max-width:420px;margin:0 auto;padding:8px 12px 20px;display:flex;flex-direction:column;gap:8px}
+#hud{display:flex;justify-content:space-between;align-items:center;font-size:.95rem}
+#mute{border:0;background:none;font-size:1.1rem;cursor:pointer;color:inherit}
+#steps{display:flex;gap:4px}
+.st{flex:1;text-align:center;font-size:.68rem;padding:4px 0;border-radius:8px;background:rgba(251,246,240,.1);opacity:.6}
+.st.on{background:var(--gold);color:var(--ink);opacity:1;font-weight:bold}
+#ticket{display:flex;flex-wrap:wrap;gap:5px;padding:8px;border-radius:12px;background:var(--cream);color:var(--ink);font-size:.8rem}
+#ticket span{padding:3px 8px;border-radius:999px;background:#f1e2cf}
+#cv{align-self:center;touch-action:none;border-radius:18px}
+#panel{display:flex;flex-direction:column;gap:8px}
+.row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}
+.btn{font:inherit;font-size:1rem;padding:.7em 1.3em;border:2px solid var(--red);border-radius:999px;background:var(--red);color:var(--cream);cursor:pointer;text-decoration:none}
+.btn.alt{background:transparent;border-color:var(--gold);color:var(--gold)}
+.chip{font:inherit;font-size:.95rem;padding:.5em .9em;border:2px solid rgba(251,246,240,.35);border-radius:999px;background:rgba(251,246,240,.08);color:var(--cream);cursor:pointer}
+.chip.on{border-color:var(--gold);background:rgba(242,184,75,.25)}
+.card{padding:16px;border-radius:16px;background:var(--cream);color:var(--ink);text-align:center;display:flex;flex-direction:column;gap:8px}
+.card .big{font-size:3rem;line-height:1}
+.card ul{list-style:none;text-align:left;line-height:1.7;font-size:.95rem}
+.card li{display:flex;justify-content:space-between;border-bottom:1px dashed #d9c8b5}
+.barwrap{position:relative;height:22px;border-radius:11px;background:rgba(251,246,240,.15);overflow:hidden}
+#bar{height:100%;background:linear-gradient(90deg,#f2b84b,#d6382b);width:0}
+.mark{position:absolute;top:0;bottom:0;width:4px;background:#fff;box-shadow:0 0 6px #fff}
+.overlay{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:22px;text-align:center;background:rgba(31,13,9,.95);z-index:10}
+.overlay[hidden]{display:none}
+h1{font-size:1.9rem;line-height:1.15}
+p,.steps{max-width:32ch;line-height:1.5}
+.steps{text-align:left}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="hud"><span id="info"></span><button id="mute" aria-label="Hang be/ki">🔊</button></div>
+  <div id="steps"></div>
+  <div id="ticket"></div>
+  <canvas id="cv"></canvas>
+  <div id="panel"></div>
+</div>
+
+<div class="overlay" id="start">
+  <h1>🍕 Pizzéria</h1>
+  <div class="steps">
+    1. Olvasd el a rendelést.<br>
+    2. Készítsd el: alap, sajt, feltétek (válassz egyet, majd koppints a pizzára).<br>
+    3. Süsd meg a kért ideig: a fehér jelnél vedd ki!<br>
+    4. Vágd fel: húzz vonalakat a pizzán át, egyenletesen.<br>
+    <b>Minél pontosabb vagy, annál nagyobb a borravaló!</b>
+  </div>
+  <button class="btn" id="startBtn">Nyitás</button>
+</div>
+
+<div class="overlay" id="end" hidden>
+  <h1 id="endTitle"></h1>
+  <p id="endText"></p>
+  <a class="btn" id="backBtn" href="index.html" hidden>Vissza a naptárhoz</a>
+  <button class="btn alt" id="againBtn">Új műszak</button>
+</div>
+
+<script>
+// ---- Itt állíthatsz mindent ----
+const CFG = {
+  CUSTOMERS: 5,            // vendégek száma egy műszakban
+  WIN_AVG: 70,             // ennyi pontos átlag kell a nyeréshez (0-100)
+  BACK_URL: 'index.html',
+  KEY: 'advent-pizza',
+  WIN_TITLE: 'Te vagy a Pizzéria Mestere! 🍕',
+  WIN_TEXT: 'Elégedett volt minden vendég. Ide írd be a nyereményt vagy az üzenetet.'
+};
+const TOPS = [{k:'m',e:'🍄',n:'gomba'},{k:'p',e:'🫑',n:'paprika'},{k:'o',e:'🫒',n:'olívabogyó'},{k:'s',e:'🥓',n:'szalonna'},{k:'c',e:'🌽',n:'kukorica'}];
+const FOLK = [{e:'🎅',n:'Mikulás'},{e:'🧝',n:'Manó'},{e:'⛄',n:'Hóember'},{e:'🐧',n:'Pingvin Pisti'},{e:'🦌',n:'Rénszarvas Réka'},{e:'🐻',n:'Mackó Misi'},{e:'👵',n:'Nagyi'}];
+const MAXB = 16, STEPS = ['📋 Rendelés', '🍕 Készítés', '🔥 Sütés', '🔪 Vágás', '⭐ Kész'], SK = ['order', 'build', 'bake', 'cut', 'result'];
+const STOPS = [[0,[241,220,168]],[4,[228,183,101]],[8,[207,143,58]],[12,[143,84,36]],[16,[43,26,18]]];
+// --------------------------------
+
+const $ = id => document.getElementById(id), cv = $('cv'), ctx = cv.getContext('2d');
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), pick = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+let S = {won: false, best: 0}; try { Object.assign(S, JSON.parse(localStorage.getItem(CFG.KEY) || '{}')); } catch (e) {}
+const save = () => { try { localStorage.setItem(CFG.KEY, JSON.stringify(S)); } catch (e) {} };
+
+let shift, order, cust, build, stage, bakeT = 0, baked = 0, cuts = [], drag = null, sel = 'm', SZ = 340, snd = true, AC, last = 0, res = null;
+const BLOBS = Array.from({length: 90}, () => ({a: Math.random() * 6.28, r: Math.sqrt(Math.random()) * .8, s: .05 + Math.random() * .05, rot: Math.random() * 3}));
+
+function beep(f, d = .08, type = 'sine') {
+  if (!snd) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.type = type; o.frequency.value = f; g.gain.value = .05; o.connect(g); g.connect(AC.destination);
+    o.start(); g.gain.exponentialRampToValueAtTime(.0001, AC.currentTime + d); o.stop(AC.currentTime + d);
+  } catch (e) {}
+}
+
+function bakeCol(t) {
+  t = Math.min(t, MAXB);
+  for (let i = 1; i < STOPS.length; i++) if (t <= STOPS[i][0]) {
+    const [t0, c0] = STOPS[i - 1], [t1, c1] = STOPS[i], f = (t - t0) / (t1 - t0);
+    return 'rgb(' + c0.map((v, k) => Math.round(v + (c1[k] - v) * f)).join(',') + ')';
+  }
+  return 'rgb(43,26,18)';
+}
+function rr(x, y, w, h, r) {
+  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+function circ(x, y, r, col) { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.3); ctx.fill(); }
+
+function resize() {
+  const dpr = window.devicePixelRatio || 1;
+  SZ = Math.max(220, Math.min(innerWidth - 24, 380, innerHeight - 360));
+  cv.style.width = cv.style.height = SZ + 'px'; cv.width = cv.height = SZ * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+addEventListener('resize', resize);
+
+function draw() {
+  if (cv.style.display === 'none') return;
+  const R = SZ * .42, c = SZ / 2, t = stage === 'bake' ? bakeT : stage === 'cut' ? baked : 0;
+  ctx.clearRect(0, 0, SZ, SZ);
+  ctx.fillStyle = '#8b5a35'; rr(0, 0, SZ, SZ, 18); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.07)'; for (let i = 1; i < 6; i++) ctx.fillRect(0, i * SZ / 6, SZ, 3);
+  circ(c + 3, c + 6, R + 4, 'rgba(0,0,0,.28)');
+  circ(c, c, R, bakeCol(t)); circ(c, c, R * .9, bakeCol(Math.max(t - 1.5, 0)));
+  if (build.sauce) circ(c, c, R * .82, build.sauce === 'red' ? '#c0392b' : '#f3e9d6');
+  const f = Math.min(t / 12, 1); ctx.fillStyle = 'rgb(' + Math.round(246 - 60 * f) + ',' + Math.round(215 - 85 * f) + ',' + Math.round(122 - 70 * f) + ')';
+  BLOBS.slice(0, build.cheese * 45).forEach(b => { ctx.beginPath(); ctx.ellipse(c + Math.cos(b.a) * b.r * R, c + Math.sin(b.a) * b.r * R, b.s * R * 1.4, b.s * R, b.rot, 0, 6.3); ctx.fill(); });
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = (R * .21) + 'px serif';
+  build.tops.forEach(p => { ctx.save(); ctx.translate(c + p.x * R, c + p.y * R); ctx.rotate(p.rot); ctx.fillText(TOPS.find(x => x.k === p.k).e, 0, 0); ctx.restore(); });
+  if (t > 10) circ(c, c, R, 'rgba(20,10,5,' + Math.min((t - 10) / 8, .6) + ')');
+  const all = drag ? cuts.concat([drag]) : cuts;
+  ctx.save(); ctx.beginPath(); ctx.arc(c, c, R, 0, 6.3); ctx.clip();
+  all.forEach(l => {
+    const dx = l.x2 - l.x1, dy = l.y2 - l.y1, L = Math.hypot(dx, dy) || 1, ux = dx / L * SZ, uy = dy / L * SZ;
+    ctx.beginPath(); ctx.moveTo(l.x1 - ux, l.y1 - uy); ctx.lineTo(l.x1 + ux, l.y1 + uy);
+    ctx.strokeStyle = 'rgba(40,20,10,.6)'; ctx.lineWidth = 5; ctx.stroke(); ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 2; ctx.stroke();
+  });
+  ctx.restore();
+}
+
+function newOrder(i) {
+  const nt = Math.min(3, 1 + Math.floor(i / 2));
+  return {sauce: pick(['red', 'white']), cheese: rnd(1, 2), bake: rnd(5, 10), cut: pick([4, 6, 8]),
+    tops: shuffle(TOPS.slice()).slice(0, nt).map(t => ({...t, c: rnd(2, 3 + Math.min(2, Math.floor(i / 2)))}))};
+}
+const lines = () => ['Alap: ' + (order.sauce === 'red' ? '🍅 paradicsomos' : '🤍 tejfölös'), 'Sajt: 🧀 ' + (order.cheese === 2 ? 'dupla' : 'normál'),
+  'Feltét: ' + order.tops.map(t => t.e + ' ×' + t.c).join('  '), 'Sütés: ⏱ kb. ' + order.bake + ' mp', 'Vágás: 🔪 ' + order.cut + ' szelet'];
+
+function startShift() {
+  shift = {i: 0, money: 0, pts: []}; $('start').hidden = $('end').hidden = true; nextOrder();
+}
+function nextOrder() {
+  order = newOrder(shift.i); cust = pick(FOLK); build = {sauce: null, cheese: 0, tops: []}; cuts = []; bakeT = baked = 0; sel = 'm'; setStage('order');
+}
+function setStage(s) {
+  stage = s;
+  $('steps').innerHTML = SK.map((k, i) => '<div class="st' + (k === s ? ' on' : '') + '">' + STEPS[i] + '</div>').join('');
+  $('ticket').innerHTML = lines().map(l => '<span>' + l + '</span>').join('');
+  $('ticket').style.display = (s === 'order' || s === 'result') ? 'none' : 'flex';
+  cv.style.display = (s === 'order' || s === 'result') ? 'none' : 'block';
+  $('info').textContent = 'Vendég ' + (shift.i + 1) + '/' + CFG.CUSTOMERS + ' · 💰 ' + shift.money + ' Ft';
+  renderPanel();
+}
+
+function renderPanel() {
+  const p = $('panel');
+  if (stage === 'order') {
+    p.innerHTML = '<div class="card"><div class="big">' + cust.e + '</div><b>' + cust.n + '</b><div>Szia! Egy ilyen pizzát kérnék:</div><ul>' +
+      lines().map(l => '<li>' + l + '</li>').join('') + '</ul></div><div class="row"><button class="btn" data-a="accept">Elfogadom ➜</button></div>';
+  } else if (stage === 'build') {
+    const cnt = k => build.tops.filter(t => t.k === k).length;
+    p.innerHTML = '<div class="row"><button class="chip' + (build.sauce === 'red' ? ' on' : '') + '" data-a="sauce" data-v="red">🍅 Paradicsom</button><button class="chip' + (build.sauce === 'white' ? ' on' : '') + '" data-a="sauce" data-v="white">🤍 Tejföl</button><button class="chip" data-a="cheese">🧀 ' + '●'.repeat(build.cheese) + '○'.repeat(2 - build.cheese) + '</button></div>' +
+      '<div class="row">' + TOPS.map(t => '<button class="chip' + (sel === t.k ? ' on' : '') + '" data-a="top" data-v="' + t.k + '">' + t.e + ' ' + cnt(t.k) + '</button>').join('') + '</div>' +
+      '<div class="row"><button class="btn alt" data-a="undo">↶</button><button class="btn alt" data-a="clear">🗑</button><button class="btn" data-a="bake">Sütőbe ➜</button></div>';
+  } else if (stage === 'bake') {
+    p.innerHTML = '<div class="barwrap"><div id="bar"></div><div class="mark" style="left:' + (order.bake / MAXB * 100) + '%"></div></div><div class="row"><b id="bt">0.0 mp</b></div><div class="row"><button class="btn" data-a="take">Kivesz 🧤</button></div>';
+  } else if (stage === 'cut') {
+    p.innerHTML = '<div class="row">Húzz ' + order.cut / 2 + ' vonalat a pizzán át (' + cuts.length + '/' + order.cut / 2 + ')</div><div class="row"><button class="btn alt" data-a="resetcut">↺ Újra</button><button class="btn" data-a="donecut">Kész ✔</button></div>';
+  } else {
+    const st = res.stars;
+    p.innerHTML = '<div class="card"><div class="big">' + ['😠', '😕', '😐', '🙂', '😍'][st - 1] + '</div><b>' + '⭐'.repeat(st) + '</b><div>' +
+      ['Ez nem az volt, amit kértem…', 'Hát, ettem már jobbat.', 'Megteszi, köszi!', 'Nagyon finom, köszönöm!', 'Tökéletes! A legjobb pizza, amit valaha ettem!'][st - 1] + '</div><ul>' +
+      [['Alap', res.sauce, 15], ['Sajt', res.cheese, 15], ['Feltétek', res.tops, 35], ['Sütés', res.bake, 20], ['Vágás', res.cut, 15]].map(r => '<li><span>' + r[0] + '</span><b>' + r[1] + '/' + r[2] + '</b></li>').join('') +
+      '<li><span>Borravaló + ár</span><b>+' + res.pay + ' Ft</b></li></ul></div><div class="row"><button class="btn" data-a="next">' + (shift.i + 1 >= CFG.CUSTOMERS ? 'Műszak vége ➜' : 'Következő vendég ➜') + '</button></div>';
+  }
+}
+
+function startBake() { bakeT = 0; setStage('bake'); beep(300, .2, 'triangle'); }
+function takeOut() { baked = bakeT; beep(1200, .25); setStage('cut'); }
+function finishCut() {
+  const o = order, b = build, r = {}, k = o.cut / 2, n = cuts.length;
+  r.sauce = b.sauce === o.sauce ? 15 : 0;
+  r.cheese = Math.round(15 * (1 - Math.abs(o.cheese - b.cheese) / 2));
+  let diff = 0, den = 0; new Set(o.tops.map(t => t.k).concat(b.tops.map(t => t.k))).forEach(key => {
+    const q = (o.tops.find(t => t.k === key) || {c: 0}).c, g = b.tops.filter(t => t.k === key).length; diff += Math.abs(q - g); den += Math.max(q, g);
+  });
+  r.tops = Math.round(35 * (den ? 1 - diff / den : 1));
+  r.bake = Math.round(20 * Math.max(0, 1 - Math.abs(baked - o.bake) / 3));
+  let cs = 0;
+  if (n) {
+    const M = cuts.map(c => { const dx = c.x2 - c.x1, dy = c.y2 - c.y1, L = Math.hypot(dx, dy); return {a: ((Math.atan2(dy, dx) % Math.PI) + Math.PI) % Math.PI, d: Math.abs((SZ / 2 - c.x1) * dy - (SZ / 2 - c.y1) * dx) / L / (SZ * .42)}; });
+    const as = M.map(m => m.a).sort((x, y) => x - y); let err = 0;
+    as.forEach((a, i) => { err += Math.abs((i < n - 1 ? as[i + 1] - a : as[0] + Math.PI - a) - Math.PI / k); });
+    const avgD = M.reduce((s, m) => s + m.d, 0) / n;
+    cs = (Math.max(0, 1 - err / Math.PI * 1.2) * .7 + (1 - Math.min(1, avgD / .35)) * .3) * Math.min(n, k) / k;
+  }
+  r.cut = Math.round(15 * cs);
+  const total = r.sauce + r.cheese + r.tops + r.bake + r.cut, price = 20 + 4 * o.tops.reduce((s, t) => s + t.c, 0);
+  r.pay = Math.round(price * (.4 + total / 100)); r.total = total; r.stars = total >= 90 ? 5 : total >= 75 ? 4 : total >= 60 ? 3 : total >= 40 ? 2 : 1;
+  res = r; shift.money += r.pay; shift.pts.push(total); beep(r.stars >= 3 ? 880 : 200, .2); setStage('result');
+}
+
+function endShift() {
+  const avg = Math.round(shift.pts.reduce((a, b) => a + b, 0) / shift.pts.length), win = avg >= CFG.WIN_AVG;
+  S.best = Math.max(S.best, avg); if (win) S.won = true; save();
+  $('endTitle').textContent = win ? CFG.WIN_TITLE : 'Majdnem!';
+  $('endText').textContent = (win ? CFG.WIN_TEXT + ' ' : 'Még gyakorolj egy kicsit, hogy mindenki elégedett legyen. ') + '(Átlag: ' + avg + ' pont, bevétel: ' + shift.money + ' Ft)';
+  $('backBtn').hidden = !win; $('backBtn').href = CFG.BACK_URL; $('end').hidden = false;
+}
+
+$('panel').onclick = e => {
+  const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a, v = b.dataset.v; beep(450, .04);
+  if (a === 'accept') return setStage('build');
+  if (a === 'sauce') build.sauce = v; else if (a === 'cheese') build.cheese = (build.cheese + 1) % 3;
+  else if (a === 'top') sel = v; else if (a === 'undo') build.tops.pop(); else if (a === 'clear') build = {sauce: null, cheese: 0, tops: []};
+  else if (a === 'bake') return startBake(); else if (a === 'take') return takeOut();
+  else if (a === 'resetcut') cuts = []; else if (a === 'donecut') return finishCut();
+  else if (a === 'next') { shift.i++; return shift.i >= CFG.CUSTOMERS ? endShift() : nextOrder(); }
+  renderPanel();
+};
+
+const pos = e => { const r = cv.getBoundingClientRect(); return {x: e.clientX - r.left, y: e.clientY - r.top}; };
+cv.addEventListener('pointerdown', e => {
+  const p = pos(e), R = SZ * .42;
+  if (stage === 'build') {
+    const rx = (p.x - SZ / 2) / R, ry = (p.y - SZ / 2) / R;
+    if (Math.hypot(rx, ry) > .88 || build.tops.length >= 20) return;
+    build.tops.push({k: sel, x: rx, y: ry, rot: Math.random() * 6}); beep(600, .04); renderPanel();
+  } else if (stage === 'cut' && cuts.length < order.cut / 2) { drag = {x1: p.x, y1: p.y, x2: p.x, y2: p.y}; cv.setPointerCapture(e.pointerId); }
+});
+cv.addEventListener('pointermove', e => { if (drag) { const p = pos(e); drag.x2 = p.x; drag.y2 = p.y; } });
+cv.addEventListener('pointercancel', () => { drag = null; });
+cv.addEventListener('pointerup', () => {
+  if (!drag) return; const d = drag; drag = null;
+  if (Math.hypot(d.x2 - d.x1, d.y2 - d.y1) < SZ * .3) return;
+  cuts.push(d); beep(300, .05, 'square'); renderPanel();
+});
+
+function loop(now) {
+  const dt = Math.min((now - last) / 1000, .05); last = now;
+  if (stage === 'bake') {
+    bakeT += dt; const bar = $('bar'); if (bar) { bar.style.width = Math.min(bakeT / MAXB * 100, 100) + '%'; $('bt').textContent = bakeT.toFixed(1) + ' mp'; }
+    if (bakeT >= MAXB) takeOut();
+  }
+  draw(); requestAnimationFrame(loop);
+}
+
+$('mute').onclick = () => { snd = !snd; $('mute').textContent = snd ? '🔊' : '🔇'; };
+$('startBtn').onclick = startShift; $('againBtn').onclick = startShift;
+resize(); shift = {i: 0, money: 0, pts: []}; build = {sauce: null, cheese: 0, tops: []}; stage = 'order'; cv.style.display = 'none';
+requestAnimationFrame(t => { last = t; loop(t); });
+</script>
+</body>
+</html>
