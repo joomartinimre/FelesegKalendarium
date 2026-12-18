@@ -101,6 +101,10 @@ window.TARTALOM = {
       cim: "Egy kupon neked",
       kupon: "Úgy öltöztethetsz fel ahogy akarsz!",
     },
+    19: {
+      cim: "Pizzéria",
+      link: { szoveg: "Nyisd meg az éttermet", url: "pizzeria.html" }
+    },
     // ...
     // 24: { cim: "Boldog karácsonyt! ❤️", szoveg: "" },
   },
