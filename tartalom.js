@@ -110,6 +110,13 @@ window.TARTALOM = {
       szoveg: "Amikor bekerültél a családba! ❤️",
       kep: "kepek/20.jpg",
     },
+    21: {
+      cim: "Zene",
+      szoveg: "Egy kis lejátszási lista, benne fontos számokkal és bangerekkel ❤️",
+      link: { szoveg: "", url: "https://www.youtube.com/watch?v=0KNbrqVeAx4&list=PLb9ZcsHjiio8"},
+    },
+
+    
     // ...
     // 24: { cim: "Boldog karácsonyt! ❤️", szoveg: "" },
   },
