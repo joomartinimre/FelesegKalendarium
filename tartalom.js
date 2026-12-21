@@ -115,7 +115,11 @@ window.TARTALOM = {
       szoveg: "Egy kis lejátszási lista, benne fontos számokkal és bangerekkel ❤️",
       link: { szoveg: "", url: "https://www.youtube.com/watch?v=0KNbrqVeAx4&list=PLb9ZcsHjiio8"},
     },
-
+    22: {
+    cim: "A közös kis világok",
+    szoveg: "Egy kis vendég érkezett hozzád. Simogasd meg, etesd meg, és figyeld, mit hoz neked. 🐾",
+    link: { szoveg: "Találkozz a quokkával!", url: "quokka.html" }
+    },
     
     // ...
     // 24: { cim: "Boldog karácsonyt! ❤️", szoveg: "" },

@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<meta name="theme-color" content="#12263f">
+<title>Karácsonyi quokka</title>
+<style>
+:root{--cream:#fbf6f0;--red:#c8202f;--gold:#f2b84b}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:linear-gradient(#12263f,#2d4a6b 70%,#41668a) fixed;color:var(--cream);font-family:Georgia,"Times New Roman",serif;overflow:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+body{display:flex;flex-direction:column;align-items:center;padding:10px 12px 12px;gap:8px}
+.flake{position:fixed;top:-10px;color:#fff;opacity:.8;pointer-events:none;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(105vh) translateX(30px)}}
+.top{display:flex;align-items:center;gap:10px;width:min(100%,400px);z-index:2}
+#nm2{font-weight:bold;font-size:1.05rem;max-width:34%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bars{flex:1;display:flex;flex-direction:column;gap:4px}
+.bar{display:flex;align-items:center;gap:6px;font-size:.8rem}
+.bar i{flex:1;height:9px;border-radius:5px;background:rgba(255,255,255,.18);overflow:hidden}
+.bar b{display:block;height:100%;width:50%;border-radius:5px;transition:width .5s}
+#mute{border:0;background:none;font-size:1.1rem;cursor:pointer;color:inherit}
+.stage{position:relative;width:min(100%,400px);flex:1;min-height:0}
+#q{width:100%;height:100%;touch-action:none;display:block}
+#bub{position:absolute;top:2%;left:50%;transform:translateX(-50%);max-width:82%;padding:8px 14px;border-radius:16px;background:var(--cream);color:#3a1a24;text-align:center;font-size:.95rem;opacity:0;transition:opacity .3s;pointer-events:none;z-index:3}
+#bub.on{opacity:1}
+#gift{position:absolute;left:4%;bottom:6%;font-size:2.6rem;border:0;background:none;cursor:pointer;animation:bn 1s infinite alternate;z-index:3}
+#gift[hidden]{display:none}
+@keyframes bn{to{transform:translateY(-10px) rotate(8deg)}}
+.heart{position:fixed;font-size:1.4rem;pointer-events:none;z-index:6;animation:up 1.2s ease-out forwards}
+@keyframes up{to{transform:translate(var(--dx),-90px) scale(1.3);opacity:0}}
+.dock{display:flex;gap:10px;z-index:2}
+.dock button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 14px;border-radius:16px;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:inherit;font:.7rem Georgia,serif;cursor:pointer}
+.dock button span{font-size:1.8rem;line-height:1.1}
+.dock button.on{border-color:var(--gold);background:rgba(242,184,75,.25)}
+.fx{position:fixed;font-size:2rem;pointer-events:none;z-index:7}
+/* quokka states */
+#q *{transform-box:fill-box}
+#bodyg,#headg{transform-origin:50% 100%;animation:br 3.2s ease-in-out infinite}
+#headg{animation-delay:.25s}
+@keyframes br{50%{transform:translateY(-3px) scaleY(1.015)}}
+#eH,#eS,#mO,#mC,#mF,.zzz{display:none}
+.blink #eO{display:none}.blink #eS{display:inline}
+.sad #mS{display:none}.sad #mF{display:inline}
+.happy #eO,.tickle #eO,.eat #eO{display:none}
+.happy #eH,.tickle #eH,.eat #eH{display:inline}
+.happy #mS,.tickle #mS{display:none}.happy #mO,.tickle #mO{display:inline}
+.eat #mS{display:none}.eat #mC{display:inline;animation:ch .2s infinite alternate;transform-origin:50% 0}
+.happy #mF,.tickle #mF,.eat #mF{display:none}
+.sleep #eO,.sleep #eH{display:none}.sleep #eS{display:inline}
+.sleep #mO,.sleep #mC,.sleep #mF{display:none}.sleep #mS{display:inline}
+.sleep .zzz{display:inline;animation:zz 2s infinite}
+.sleep #bodyg,.sleep #headg{animation-duration:6s}
+@keyframes ch{from{transform:scaleY(.5)}to{transform:scaleY(1.1)}}
+@keyframes zz{from{transform:translate(0,0);opacity:1}to{transform:translate(12px,-22px);opacity:0}}
+.tickle #bodyg,.tickle #headg{animation:wig .15s 6}
+@keyframes wig{25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
+#earL,#earR{transform-origin:50% 100%}
+.ear #earL{animation:ew .5s}
+@keyframes ew{25%{transform:rotate(-14deg)}60%{transform:rotate(8deg)}}
+.wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(10,14,28,.82);z-index:20}
+.wrap[hidden]{display:none}
+.card{width:min(100%,340px);padding:24px 22px 20px;border-radius:6px;background:var(--cream);color:#3a1a24;text-align:center;transform:rotate(-1.5deg);box-shadow:0 18px 40px rgba(0,0,0,.5);outline:2px dashed var(--red);outline-offset:-10px;animation:pop .35s}
+@keyframes pop{from{transform:scale(.7) rotate(-6deg);opacity:0}}
+.card .big{font-size:3rem}.card h2{margin:6px 0 10px;font-size:1.3rem}
+.card img{max-width:100%;border-radius:6px;margin-bottom:10px}
+.card p{white-space:pre-line;line-height:1.55;margin-bottom:14px}
+.card input{width:100%;padding:.6em;margin-bottom:14px;border:2px solid #d9c8b5;border-radius:10px;font:1.1rem Georgia,serif;text-align:center}
+.card button{padding:.7em 1.6em;border:0;border-radius:999px;background:var(--red);color:var(--cream);font:1.05rem Georgia,serif;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="top">
+  <b id="nm2"></b>
+  <div class="bars">
+    <div class="bar">🍽<i><b id="bH" style="background:#f2b84b"></b></i></div>
+    <div class="bar">💗<i><b id="bJ" style="background:#ff7d9a"></b></i></div>
+  </div>
+  <button id="mute" aria-label="Hang be/ki">🔊</button>
+</div>
+
+<div class="stage" id="stage">
+  <div id="bub"></div>
+  <button id="gift" hidden aria-label="Ajándék">🎁</button>
+  <svg id="q" viewBox="0 0 300 340" preserveAspectRatio="xMidYMax meet">
+    <path d="M18 306 L62 206 L106 306Z" fill="#1f5c3d"/><path d="M30 250 L62 186 L94 250Z" fill="#287a4f"/>
+    <circle cx="52" cy="248" r="3.5" fill="#f2b84b"/><circle cx="74" cy="270" r="3.5" fill="#ff7d9a"/><circle cx="62" cy="214" r="3.5" fill="#f2b84b"/><circle cx="62" cy="184" r="5" fill="#f2b84b"/>
+    <path d="M200 306 L240 222 L282 306Z" fill="#1f5c3d"/><path d="M212 258 L240 204 L270 258Z" fill="#287a4f"/>
+    <circle cx="232" cy="262" r="3.5" fill="#ff7d9a"/><circle cx="252" cy="284" r="3.5" fill="#f2b84b"/><circle cx="240" cy="202" r="5" fill="#f2b84b"/>
+    <ellipse cx="150" cy="318" rx="146" ry="22" fill="#eaf4fa"/>
+    <ellipse cx="150" cy="312" rx="86" ry="9" fill="rgba(0,0,0,.18)"/>
+    <g id="bodyg">
+      <ellipse cx="226" cy="284" rx="17" ry="8" transform="rotate(-25 226 284)" fill="#9a7348"/>
+      <ellipse cx="112" cy="304" rx="26" ry="12" fill="#9a7348"/><ellipse cx="188" cy="304" rx="26" ry="12" fill="#9a7348"/>
+      <ellipse cx="150" cy="234" rx="78" ry="70" fill="#b98e5e"/>
+      <ellipse id="belly" cx="150" cy="250" rx="48" ry="46" fill="#ead7b5"/>
+      <ellipse cx="82" cy="244" rx="15" ry="30" transform="rotate(14 82 244)" fill="#a77f50"/><ellipse cx="218" cy="244" rx="15" ry="30" transform="rotate(-14 218 244)" fill="#a77f50"/>
+    </g>
+    <g id="headg">
+      <g id="earL"><circle cx="84" cy="104" r="18" fill="#b98e5e"/><circle cx="84" cy="106" r="9" fill="#e8b6a0"/></g>
+      <g id="earR"><circle cx="216" cy="104" r="18" fill="#b98e5e"/><circle cx="216" cy="106" r="9" fill="#e8b6a0"/></g>
+      <ellipse cx="150" cy="144" rx="72" ry="60" fill="#c49a66"/>
+      <ellipse cx="150" cy="168" rx="42" ry="28" fill="#ead7b5"/>
+      <ellipse cx="104" cy="158" rx="12" ry="7" fill="#ff9db1" opacity=".45"/><ellipse cx="196" cy="158" rx="12" ry="7" fill="#ff9db1" opacity=".45"/>
+      <g id="eO"><circle cx="120" cy="130" r="9" fill="#2b1d17"/><circle cx="180" cy="130" r="9" fill="#2b1d17"/><circle cx="123" cy="127" r="3" fill="#fff"/><circle cx="183" cy="127" r="3" fill="#fff"/></g>
+      <g id="eH" fill="none" stroke="#2b1d17" stroke-width="4" stroke-linecap="round"><path d="M108 133 Q120 116 132 133"/><path d="M168 133 Q180 116 192 133"/></g>
+      <g id="eS" fill="none" stroke="#2b1d17" stroke-width="4" stroke-linecap="round"><path d="M109 128 Q120 138 131 128"/><path d="M169 128 Q180 138 191 128"/></g>
+      <ellipse id="nose" cx="150" cy="153" rx="13" ry="9" fill="#3a2a22"/><ellipse cx="146" cy="150" rx="4" ry="2.5" fill="#fff" opacity=".5"/>
+      <g fill="none" stroke="#3a2a22" stroke-width="3" stroke-linecap="round">
+        <path d="M150 162 V174"/>
+        <path id="mS" d="M126 172 Q150 196 174 172"/>
+        <path id="mF" d="M132 184 Q150 172 168 184"/>
+      </g>
+      <g id="mO"><path d="M128 172 Q150 210 172 172 Z" fill="#7a2b2b"/><ellipse cx="150" cy="191" rx="11" ry="6" fill="#e86b7f"/></g>
+      <ellipse id="mC" cx="150" cy="182" rx="12" ry="10" fill="#7a2b2b"/>
+      <rect x="96" y="196" width="108" height="22" rx="11" fill="#2f7d4f"/>
+      <rect x="120" y="196" width="12" height="22" fill="#c8202f"/><rect x="152" y="196" width="12" height="22" fill="#c8202f"/><rect x="178" y="196" width="12" height="22" fill="#c8202f"/>
+      <rect x="170" y="208" width="22" height="46" rx="8" fill="#2f7d4f"/><rect x="170" y="226" width="22" height="9" fill="#c8202f"/>
+      <path d="M92 100 Q150 -14 208 100 Z" fill="#c8202f"/>
+      <ellipse cx="150" cy="100" rx="64" ry="13" fill="#fff"/>
+      <circle id="pom" cx="150" cy="40" r="13" fill="#fff"/>
+      <text class="zzz" x="204" y="76" font-size="22" fill="#cfe3f7" font-family="Georgia">Zzz</text>
+    </g>
+    <circle id="mouthT" cx="150" cy="180" r="3" fill="none"/>
+  </svg>
+</div>
+
+<div class="dock" id="dock"></div>
+
+<div class="wrap" id="nameBox" hidden>
+  <div class="card">
+    <div class="big">🐾</div>
+    <h2>Hogy hívják a quokkát?</h2>
+    <input id="nmIn" maxlength="14" placeholder="pl. Quokka" autocomplete="off">
+    <button id="nmBtn">Kész ❤️</button>
+  </div>
+</div>
+
+<div class="wrap" id="wrap" hidden>
+  <div class="card">
+    <div class="big" id="cE"></div>
+    <h2 id="cT"></h2>
+    <div id="cImg"></div>
+    <p id="cP"></p>
+    <button id="cBtn">Köszi ❤️</button>
+  </div>
+</div>
+
+<script>
+// ---- Itt állíthatsz mindent ----
+const CONFIG = {
+  NEV: '',                // ha kitöltöd, nem kérdezi meg a nevét (pl. 'Quokka')
+  NAPI_AJANDEK: 3,        // naponta legfeljebb ennyi ajándékot hoz
+  // Az ajándékok sorban jönnek, mindegyik egyszer.
+  // e = emoji, cim = cím (opcionális), szoveg = üzenet (új sor: \n), kep = opcionális kép útvonala
+  AJANDEKOK: [
+    {e: '💌', cim: 'Egy kis üzenet',  szoveg: 'Imádlak ❤️❤️❤️'},
+    {e: '🤗', cim: 'Ölelés-kupon',    szoveg: 'Ez a kupon egy hosszú ölelésre szól.\nBármikor beválthatod.'},
+    {e: '🌟', cim: 'Kívánság',        szoveg: 'Mondj egyet, és teljesítem.'},
+    {e: '🎬', cim: 'Te választasz',   szoveg: 'A filmet te választod, és nem hisztizek.'},
+    {e: '💖', cim: 'Mak Mak',   szoveg: 'Mak Mak Mak'},
+    {e: '🎄', cim: 'Boldog karácsonyt!', szoveg: 'Decemberben mindennap karácsony van, nem?'}
+  ]
+};
+const FOODS = [
+  {e: '🌿', n: 'Levél',        h: 25, j: 0,  say: 'Mmm, friss levél! 🌿'},
+  {e: '🍎', n: 'Alma',         h: 20, j: 6,  say: 'Ropogós alma, nyami! 🍎'},
+  {e: '🍪', n: 'Mézeskalács',  h: 12, j: 16, say: 'Mézeskalács! A kedvencem! 🍪'}
+];
+// --------------------------------
+
+const $ = id => document.getElementById(id), q = $('q');
+const KEY = 'advent-quokka', today = new Date().toLocaleDateString('sv');
+let S = {name: '', hunger: 70, happy: 60, t: Date.now(), day: today, giftIdx: 0, giftsToday: 0, pending: false, sleep: false};
+try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+const save = () => { S.t = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const clamp = (v, lo = 10) => Math.min(100, Math.max(lo, v));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+
+let snd = true, AC, hush = 0;
+function beep(f, d = .08, type = 'sine') {
+  if (!snd) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.type = type; o.frequency.value = f; g.gain.value = .05; o.connect(g); g.connect(AC.destination);
+    o.start(); g.gain.exponentialRampToValueAtTime(.0001, AC.currentTime + d); o.stop(AC.currentTime + d);
+  } catch (e) {}
+}
+const seq = (fs, gap = 90, d = .1, type) => fs.forEach((f, i) => setTimeout(() => beep(f, d, type), i * gap));
+
+let bubT;
+function say(t, ms = 3200) {
+  const b = $('bub'); b.textContent = t; b.classList.add('on'); hush = 0;
+  clearTimeout(bubT); bubT = setTimeout(() => b.classList.remove('on'), ms);
+}
+const tmr = {};
+function flash(c, ms) { q.classList.add(c); clearTimeout(tmr[c]); tmr[c] = setTimeout(() => q.classList.remove(c), ms); }
+function heart(x, y) {
+  const h = document.createElement('div'); h.className = 'heart'; h.textContent = pick(['❤️', '💖', '💗', '✨']);
+  h.style.left = x - 10 + 'px'; h.style.top = y - 10 + 'px'; h.style.setProperty('--dx', (Math.random() * 60 - 30) + 'px');
+  document.body.appendChild(h); h.onanimationend = () => h.remove();
+}
+
+function bars() {
+  $('bH').style.width = S.hunger + '%'; $('bJ').style.width = S.happy + '%';
+  q.classList.toggle('sad', S.happy < 30 || S.hunger < 20);
+  $('gift').hidden = !S.pending; save();
+}
+function checkGift() {
+  const A = CONFIG.AJANDEKOK;
+  if (S.pending || S.sleep || S.happy < 95 || S.hunger < 40) return;
+  if (S.giftIdx >= A.length || S.giftsToday >= CONFIG.NAPI_AJANDEK) return;
+  S.pending = true; say('Hoztam neked valamit! 🎁', 4200); seq([660, 880, 1100]); bars();
+}
+
+// ---- interakciók ----
+function pet(x, y, n = 2) {
+  S.happy = clamp(S.happy + n); heart(x, y); flash('happy', 1100); beep(900 + Math.random() * 300, .05); bars(); checkGift();
+  if (S.happy >= 99 && !S.pending && (S.giftIdx >= CONFIG.AJANDEKOK.length || S.giftsToday >= CONFIG.NAPI_AJANDEK) && !pet.said) { pet.said = 1; say('Ma ennyi meglepetésem volt, de örülök, hogy itt vagy! 💖', 4500); }
+}
+let down = false, lx = 0, ly = 0, acc = 0, special = false;
+q.addEventListener('pointerdown', e => {
+  down = true; lx = e.clientX; ly = e.clientY; acc = 0; special = true;
+  if (S.sleep) return say('Zzz… 😴', 1500);
+  const id = e.target.id;
+  if (id === 'nose') { say('Bip! 😳', 1500); flash('happy', 600); beep(1500, .07, 'square'); S.happy = clamp(S.happy + 1); bars(); }
+  else if (id === 'pom') { say('Csing-ling! 🔔', 1800); seq([1568, 1976, 2349], 80, .15); flash('ear', 600); S.happy = clamp(S.happy + 1); bars(); }
+  else if (id === 'belly') { flash('tickle', 950); say('Hihi, csiklandoz! 😆', 2000); seq([900, 1100, 900, 1200, 1000], 90, .06); pet(e.clientX, e.clientY, 3); }
+  else { special = false; pet(e.clientX, e.clientY, 1); }
+});
+q.addEventListener('pointermove', e => {
+  if (!down || S.sleep) return;
+  acc += Math.hypot(e.clientX - lx, e.clientY - ly); lx = e.clientX; ly = e.clientY;
+  if (acc > 45) { acc = 0; pet(e.clientX, e.clientY, 2); }
+});
+addEventListener('pointerup', () => { down = false; });
+
+function feed(f, btn) {
+  if (S.sleep) return say('Pszt, alszik… 😴', 1800);
+  if (S.hunger >= 97) return say('Tele vagyok! 🥲', 2000);
+  const m = $('mouthT').getBoundingClientRect(), b = btn.getBoundingClientRect();
+  const fx = document.createElement('div'); fx.className = 'fx'; fx.textContent = f.e;
+  fx.style.left = b.left + b.width / 2 - 16 + 'px'; fx.style.top = b.top + 'px'; document.body.appendChild(fx);
+  fx.animate([{transform: 'translate(0,0) scale(1)'}, {transform: 'translate(' + (m.left - b.left - b.width / 2 + 16) + 'px,' + (m.top - b.top - 10) + 'px) scale(.5)'}],
+    {duration: 650, easing: 'ease-in'}).onfinish = () => {
+    fx.remove(); flash('eat', 1100); say(f.say, 2600); seq([180, 160, 180, 160], 220, .08, 'triangle');
+    S.hunger = clamp(S.hunger + f.h); S.happy = clamp(S.happy + f.j); bars(); checkGift();
+  };
+}
+$('dock').innerHTML = FOODS.map((f, i) => '<button data-i="' + i + '"><span>' + f.e + '</span>' + f.n + '</button>').join('') + '<button id="zz"><span>🌙</span>Alvás</button>';
+$('dock').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'zz') {
+    S.sleep = !S.sleep; q.classList.toggle('sleep', S.sleep); b.classList.toggle('on', S.sleep); b.lastChild.textContent = S.sleep ? 'Ébresztés' : 'Alvás';
+    say(S.sleep ? 'Jó éjt… 🌙' : 'Jó reggelt! ☀️', 2000); bars();
+  } else feed(FOODS[+b.dataset.i], b);
+});
+
+$('gift').onclick = () => {
+  const it = CONFIG.AJANDEKOK[S.giftIdx];
+  $('cE').textContent = it.e || '🎁'; $('cT').textContent = it.cim || ''; $('cP').textContent = it.szoveg || '';
+  $('cImg').innerHTML = it.kep ? '<img src="' + it.kep + '" alt="">' : '';
+  $('wrap').hidden = false; seq([660, 880, 1100], 90, .12);
+};
+$('cBtn').onclick = () => {
+  $('wrap').hidden = true; S.giftIdx++; S.giftsToday++; S.pending = false; S.happy = 55; pet.said = 0;
+  say('Örülök, hogy tetszik! 💖', 2600); bars();
+};
+$('mute').onclick = () => { snd = !snd; $('mute').textContent = snd ? '🔊' : '🔇'; };
+
+// ---- idő múlása ----
+function decay(sec) {
+  const k = S.sleep ? .3 : 1;
+  S.hunger = clamp(S.hunger - sec / 90 * k); S.happy = clamp(S.happy - sec / 120 * k);
+}
+let tick = 0;
+setInterval(() => {
+  tick++; decay(1);
+  if (tick % 4 === 0 && !S.sleep) { flash('blink', 160); }
+  if (tick % 9 === 0 && !S.sleep) flash('ear', 520);
+  if (tick % 22 === 0 && !S.sleep && ++hush > 0) {
+    say(S.hunger < 30 ? 'Korog a gyomrom… 🍪' : S.happy < 30 ? 'Simogass meg egy kicsit! 🥺' :
+      pick(['Boldog karácsonyt! 🎄', 'Imádlak! 💖', 'Mosolygok 😊', 'Havazik! ❄️']), 3000);
+  }
+  bars(); checkGift();
+}, 1000);
+
+function nameThen(fn) {
+  if (S.name) return fn();
+  if (CONFIG.NEV) { S.name = CONFIG.NEV; return fn(); }
+  $('nameBox').hidden = false;
+  $('nmBtn').onclick = () => { S.name = $('nmIn').value.trim() || 'Quokka'; $('nameBox').hidden = true; save(); fn(); };
+}
+function init() {
+  for (let i = 0; i < 22; i++) {
+    const f = document.createElement('div'); f.className = 'flake'; f.textContent = '❄';
+    f.style.cssText = 'left:' + Math.random() * 100 + '%;font-size:' + (8 + Math.random() * 10) + 'px;animation-duration:' + (8 + Math.random() * 10) + 's;animation-delay:' + (-Math.random() * 12) + 's';
+    document.body.appendChild(f);
+  }
+  const away = (Date.now() - S.t) / 1000;
+  if (S.day !== today) { S.day = today; S.giftsToday = 0; }
+  decay(Math.min(away, 3 * 3600)); S.hunger = clamp(S.hunger, 15); S.happy = clamp(S.happy, 20);
+  q.classList.toggle('sleep', S.sleep); if (S.sleep) $('zz').classList.add('on');
+  nameThen(() => {
+    $('nm2').textContent = S.name; bars();
+    setTimeout(() => say(away > 7200 ? 'Hiányoztál! 💖' : 'Szia! Boldog karácsonyt! 🎄', 3500), 400);
+  });
+}
+$('nm2').textContent = S.name;
+init();
+</script>
+</body>
+</html>
