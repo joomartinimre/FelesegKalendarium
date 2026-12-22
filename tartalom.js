@@ -120,6 +120,11 @@ window.TARTALOM = {
     szoveg: "Egy kis vendég érkezett hozzád. Simogasd meg, etesd meg, és figyeld, mit hoz neked. 🐾",
     link: { szoveg: "Találkozz a quokkával!", url: "quokka.html" }
     },
+    23: {
+      cim: "Csillagom",
+      szoveg: "Boldog Névnapoooot! ❤️",
+      link: { szoveg: "", url: "csillagok.html"},
+    },
     
     // ...
     // 24: { cim: "Boldog karácsonyt! ❤️", szoveg: "" },

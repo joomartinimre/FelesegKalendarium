@@ -1,0 +1,650 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#190f1c">
+  <title>Viktória égboltja · December 23.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,700&amp;family=Nunito:wght@400;600;700&amp;display=swap" rel="stylesheet">
+
+  <script>
+    // ITT SZERKESZTHETED a szövegeket. Jelenetenként két sor jelenik meg.
+    const settings = {
+      name: "Szerelmem",
+      date: "D E C E M B E R   2 3 .",
+      scenes: [
+        ["Ma érted", "ragyog az ég."],
+        ["Látod azt a fényt?", "Neked hagytam ott."],
+        ["Vajon ki bújt el", "a csillagok között?"],
+        ["Még egy csillag", "vár rád."]
+      ],
+      greeting: "Boldog névnapot,",
+      ending: [
+        "Remélem, minden kívánságod teljesül.",
+        "S mindent meg fogok tenni, hogy teljesüljenek!"
+      ],
+      tap: "Érintsd meg a csillagot",
+      wish: "Kívánj valamit!",
+      again: "Újra megnézem",
+      lanterns: 15  // A lámpások száma. Nullával kikapcsolhatod őket.
+    };
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #190f1c;
+      color: #f8ece6;
+      font-family: Nunito,system-ui,sans-serif;
+    }
+    main {
+      position: relative;
+      height: 100vh;
+      height: 100dvh;
+      min-height: 440px;
+      overflow: hidden;
+    }
+    canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    button {
+      color: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      font: inherit;
+      border: 0;
+      background: none;
+    }
+    button:focus-visible {
+      outline: 2px solid #ffdcb8;
+      outline-offset: 4px;
+    }
+    #music {
+      position: absolute;
+      right: 5%;
+      top: max(18px,env(safe-area-inset-top));
+      border-radius: 50%;
+      width: 44px;
+      height: 44px;
+      border: 1px solid #e3b4a04a;
+      background: #190f1c66;
+      color: #ffddc3;
+      display: grid;
+      place-items: center;
+    }
+    #music[aria-pressed=false] .waves,#music[aria-pressed=true] .cross {
+      display: none;
+    }
+    #action {
+      position: absolute;
+      bottom: max(5.8%,env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      max-width: 96vw;
+      padding: 15px 25px;
+      border: 1px solid #e3b4a090;
+      border-radius: 40px;
+      background: linear-gradient(115deg,#542639ee,#321c30ee);
+      font-size: clamp(13px,3.8vw,16px);
+      box-shadow: 0 6px 24px #10051466;
+      transition: opacity .4s;
+    }
+    #action:hover {
+      border-color: #ffe0bf;
+    }
+    #action:before {
+      content: '✦';
+      color: #ffdcac;
+      margin-right: 11px;
+    }
+    #action:disabled {
+      opacity: 0;
+      pointer-events: none;
+    }
+    #hit {
+      position: absolute;
+      transform: translate(-50%,-50%);
+      border-radius: 50%;
+      width: 80px;
+      height: 80px;
+    }
+    #live {
+      position: absolute;
+      clip-path: inset(100%);
+      height: 1px;
+      width: 1px;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body>
+
+<main>
+<canvas id="sky" aria-hidden="true">
+</canvas>
+<button id="music" aria-label="Zene" aria-pressed="false">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
+<path d="M3 9h4l5-4v14l-5-4H3Z"/>
+<path class="waves" d="M16 8q4 4 0 8M19 5q7 7 0 14"/>
+<path class="cross" d="m16 10 5 5m0-5-5 5"/>
+</svg>
+</button>
+<button id="hit" aria-label="Ragyogó csillag">
+</button>
+<button id="action">
+</button>
+<span id="live" role="status">
+</span>
+</main>
+
+<script>
+const NEV = settings.name;
+const $ = id => document.getElementById(id),
+  canvas = $('sky'),
+  c = canvas.getContext('2d'),
+  bg = document.createElement('canvas'),
+  b = bg.getContext('2d'),
+  action = $('action'),
+  hit = $('hit'),
+  music = $('music');
+const slow = matchMedia('(prefers-reduced-motion: reduce)').matches,
+  Pi = Math.PI,
+  T = 2 * Pi,
+  cos = Math.cos,
+  sin = Math.sin,
+  cl = x => Math.max(0, Math.min(1, x)),
+  ease = x => cl(x) ** 2 * (3 - 2 * cl(x));
+let w,
+  h,
+  d,
+  u,
+  x,
+  y,
+  seed,
+  stars,
+  paths,
+  points,
+  fs,
+  mode = 'ready',
+  index = 0,
+  start = 0;
+
+// Rajzolási segédfüggvények
+
+function rnd() {
+  seed = 1664525 * seed + 1013904223 >>> 0;
+  return seed / 4294967296;
+}
+
+function dot(g, X, Y, r, col) {
+  g.fillStyle = col;
+  g.beginPath();
+  g.arc(X, Y, r, 0, T);
+  g.fill();
+}
+
+function glow(g, X, Y, r, color) {
+  let a = g.createRadialGradient(X, Y, 0, X, Y, r);
+  a.addColorStop(0, color);
+  a.addColorStop(1, color.slice(0, 7) + '00');
+  g.fillStyle = a;
+  g.fillRect(X - r, Y - r, r * 2, r * 2);
+}
+
+function poly(g, p, col) {
+  g.beginPath();
+  for (let [X, Y] of p) g.lineTo(X, Y);
+  g.fillStyle = col;
+  g.fill();
+}
+
+function star(g, X, Y, r) {
+  glow(g, X, Y, 5 * r, '#ffb47574');
+  glow(g, X, Y, 2 * r, '#ffc282ba');
+  poly(g, [[X, Y - r * 1.35], [X + r * .16, Y - r * .16], [X + r, Y], [X + r * .16, Y + r * .16], [X, Y + r * 1.35], [X - r * .16, Y + r * .16], [X - r, Y], [X - r * .16, Y - r * .16]], '#fff3cb');
+  dot(g, X, Y, r * .26, '#fffef1');
+}
+
+// Tajvani égi lámpások. Minden lámpás saját magasságból indul.
+
+function drawLanterns(time) {
+  const count = settings.lanterns;
+  for (let i = 0; i < count; i++) {
+    const depth = (i * .618 + .65) % 1;
+    const phase = (i * .3471 + .24 + time / (53000 - depth * 23000)) % 1;
+    const side = i % 2 ? 1 : -1;
+    const drift = sin(time / 4300 + i * 7) * .023;
+    const offset = .07 + i * .227 % .32 * (1 - .84 * depth) + drift;
+    const left = side < 0 ? w * offset : w * (1 - offset);
+    const top = h * (.81 - phase * .84);
+    const size = Math.min(42, u * .12) * (.2 + depth ** 2);
+    const fade = ease(phase / .21) * ease((1 - phase) / .18);
+    const light = .92 + .06 * sin(time / 207 + i) + .02 * sin(time / 83);
+    c.save();
+    const moonDistance = Math.hypot(left - x - Math.min(w * .365, h * .4), top - h * .303);
+    const moonFade = ease((moonDistance - u * .075) / size);
+    const headingFade = ease((Math.abs(top / h - .19) - .06) / .05);
+    const textFade = mode === "ready" || mode === "trace" ? 1 : ease((Math.abs(top / h - .465) - .055) / .06);
+    c.globalAlpha = moonFade * (.16 + .84 * headingFade) * (.08 + .92 * textFade) * fade * (.55 + .45 * depth) * light;
+    c.translate(left, top);
+    c.rotate(.095 * sin(time / 1850 + i));
+    c.scale(size, size);
+    glow(c, 0, .18, 1.65, '#fe652e58');
+    glow(c, 0, .26, .81, '#ffb4388c');
+    const paper = c.createLinearGradient(0, -.55, 0, .48);
+    for (const [stop, color] of [[0, '#bc2432'], [.27, '#ed4827'], [.62, '#ff8735'], [.88, '#ffdf7b'], [1, '#e46121']]) paper.addColorStop(stop, color);
+    c.beginPath();
+    c.moveTo(-.25, .42);
+    c.lineTo(-.39, -.27);
+    c.quadraticCurveTo(-.39, -.55, 0, -.55);
+    c.quadraticCurveTo(.39, -.55, .39, -.27);
+    c.lineTo(.25, .42);
+    c.quadraticCurveTo(0, .52, -.25, .42);
+    c.fillStyle = paper;
+    c.fill();
+    poly(c, [[-.39, -.27], [-.19, -.36], [-.11, .44], [-.25, .42]], '#9c123440');
+    poly(c, [[.39, -.27], [.18, -.36], [.12, .44], [.25, .42]], '#9c123455');
+    c.strokeStyle = '#ffdc9377';
+    c.lineWidth = .016;
+    for (const side of [-1, 1]) line([side * .19, -.37], [side * .12, .42]);
+    c.beginPath();
+    c.ellipse(0, .425, .244, .056, 0, 0, T);
+    c.fillStyle = '#be4821';
+    c.fill();
+    glow(c, 0, .35, .36, '#fff093eb');
+    dot(c, 0, .392, .074, '#fff5b4');
+    c.restore();
+  }
+}
+
+
+// Állandó háttér, hegyek, hold és fenyves
+
+function landscape() {
+  let grad = b.createLinearGradient(0, 0, 0, h);
+  ['#130e20', '#25142e', '#47203f', '#943852', '#f49d81', '#37182e'].forEach((v, i) => grad.addColorStop([0, .27, .54, .69, .8, 1][i], v));
+  b.fillStyle = grad;
+  b.fillRect(0, 0, w, h);
+  glow(b, x, .795 * h, w * .54, '#ffb57d65');
+  for (let i = 0; i < 160; i++) {
+    let a = rnd();
+    glow(b, w * a, h * (.65 - .45 * a + .14 * sin(a * 7) + rnd() * .2), rnd() * u * .55 + 5, i % 2 ? '#ee839607' : '#e3b4a008');
+  }
+  stars = [];
+  for (let i = 0; i < Math.min(4400, w * h / 325); i++) {
+    let X = w * rnd(),
+      Y = h * .8 * rnd(),
+      r = rnd() ** 5;
+    b.globalAlpha = .16 + rnd() * .68;
+    dot(b, X, Y, .28 + r, '#ffe5cf');
+    if (r > .94 && Math.abs(X - x) > u * .49) stars.push([X, Y, rnd() * 6]);
+  }
+  b.globalAlpha = 1;
+  let mx = x + Math.min(w * .365, h * .4),
+    my = h * .303,
+    mr = u * .075;
+  glow(b, mx, my, mr * 4, '#ffe1b634');
+  b.save();
+  b.translate(mx, my);
+  b.rotate(-.56);
+  b.beginPath();
+  b.arc(0, 0, mr, -1.27, 1.27, true);
+  b.bezierCurveTo(-mr * .91, mr * .57, -mr * .91, -mr * .57, mr * cos(1.27), -mr * sin(1.27));
+  b.fillStyle = '#ffdfb4';
+  b.shadowBlur = 14;
+  b.shadowColor = '#ffc18e';
+  b.fill();
+  b.restore();
+  for (let j = 0; j < 4; j++) {
+    let col = ['#7a3550', '#54243e', '#351931', '#190f21'][j],
+      p = [[0, h]],
+      noise = 0;
+    for (let i = 0; i <= w + 3; i += 3) {
+      noise = .92 * noise + (rnd() - .5) * .006 * h;
+      let z = i / w,
+        Y = h * (.78 + j * .055 - Math.abs(z - .5) * .18 + .024 * sin(z * 12 + j * 4) + .011 * sin(z * 34 + j)) + noise;
+      p.push([i, Y]);
+      if (j >= 2 && rnd() < .59) {
+        let H = (.009 + .052 * rnd() ** 2) * h * (j - 1) * (.5 + Math.abs(z - .5));
+        pine(i, Y + 4, H, col);
+      }
+    }
+    poly(b, [...p, [w, h]], col);
+  }
+  function pine(X, Y, H, col) {
+    for (let k = 0; k < 6; k++) {
+      let a = Y - H + k * H * .124,
+        r = H * (.07 + k * .025);
+      poly(b, [[X, a], [X - r, a + .39 * H], [X, a + .34 * H], [X + r, a + .39 * H]], col);
+    }
+  }
+  for (let j = 0; j < 2; j++) for (let i = 0; i < 25; i++) {
+    let z = rnd() ** 2 * .3;
+    pine((j ? 1 - z : z) * w, h * 1.03, h * (.19 + .23 * rnd()) * (1 - z * 2.7), '#120c1b');
+  }
+}
+
+// A csillagképek és a név pontjainak újraszámítása
+
+function resize() {
+  w = canvas.clientWidth;
+  h = canvas.clientHeight;
+  d = Math.min(devicePixelRatio || 1, 2);
+  x = w / 2;
+  y = h * .49;
+  u = Math.min(w * .75, h * .39);
+  for (let g of [c, b]) {
+    g.canvas.width = w * d;
+    g.canvas.height = h * d;
+    g.setTransform(d, 0, 0, d, 0, 0);
+  }
+  seed = 2312;
+  landscape();
+  paths = [[[0, 38], [-24, 16], [-41, -5], [-40, -22], [-27, -34], [-12, -32], [0, -21], [12, -32], [27, -34], [40, -22], [41, -5], [24, 16], [0, 38]],
+    [[-29, -31], [0, -31], [29, -31], [17, -10], [5, 11], [-7, 32], [-13, 43]],
+    // Cica. A null új vonalat kezd, így külön rajzolhatók az arc részletei.
+    [
+      [0,32], [-17,29], [-30,21], [-36,9], [-34,-6],
+      [-33,-34], [-13,-19], [0,-21], [13,-19], [33,-34],
+      [34,-6], [36,9], [30,21], [17,29], [0,32],
+      null, [-20,3], [-15,-1], [-10,3],
+      null, [10,3], [15,-1], [20,3],
+      null, [-3,8], [3,8], [0,11], [-3,8],
+      null, [-9,14], [-5,17], [0,14], [0,11],
+      null, [0,14], [5,17], [9,14],
+      null, [-22,10], [-46,5], null, [-22,15], [-45,20],
+      null, [22,10], [46,5], null, [22,15], [45,20]
+    ],
+    // Rózsa. A szár és a levelek után a külső szirmoktól a közepéig haladunk.
+    [
+      [-4,44], [0,29], [1,17], [0,5],
+      null, [0,29], [-14,27], [-26,13], [-10,16], [0,29],
+      null, [1,17], [13,7], [28,5], [19,17], [1,22],
+      null, [0,5], [-14,0], [-24,-12], [-27,-29], [-18,-27],
+      [-13,-37], [1,-42], [15,-38], [21,-29], [27,-31],
+      [24,-15], [15,-2], [0,5],
+      null, [-18,-27], [-6,-21], [5,-11], [8,0],
+      null, [21,-29], [11,-24], [0,-16], [-7,-6], [-8,2],
+      null, [-13,-24], [-8,-32], [3,-35], [12,-30], [11,-24],
+      [1,-23], [-4,-27], [3,-29]
+    ]
+  ].map(shape => shape.map(point => point && [
+    x + point[0] * u / 100, y + point[1] * u / 100
+  ]));
+  fs = Math.min(w * .207, h * .151);
+  let mask = document.createElement('canvas');
+  mask.width = Math.ceil(fs * 5);
+  mask.height = Math.ceil(fs * 1.6);
+  let m = mask.getContext('2d');
+  m.font = fs + 'px Fraunces,Georgia,serif';
+  m.textAlign = 'center';
+  m.fillText(NEV, mask.width / 2, fs * 1.1);
+  let data = m.getImageData(0, 0, mask.width, mask.height).data;
+  points = [];
+  let gap = Math.max(1, fs / 58);
+  for (let j = 0; j < mask.height; j += gap) for (let i = 0; i < mask.width; i += gap) if (data[(Math.floor(j) * mask.width + Math.floor(i)) * 4 + 3] > 100) {
+    let a = rnd() * T,
+      r = u * (.4 + rnd());
+    points.push([i - mask.width / 2, j - fs * 1.1 + fs * .32, r * cos(a), r * sin(a), rnd()]);
+  }
+  place();
+}
+
+function place() {
+  let p = paths[index][0];
+  hit.style.left = p[0] + 'px';
+  hit.style.top = p[1] + 'px';
+  hit.hidden = mode !== 'ready';
+}
+
+function label(s, Y, size, color = '#f8ece6', face = 'Fraunces,Georgia,serif') {
+  c.font = size + 'px ' + face;
+  c.fillStyle = color;
+  c.textAlign = 'center';
+  c.fillText(s, x, Y, w * .92);
+}
+
+function line(a, b, k = 1) {
+  c.beginPath();
+  c.moveTo(...a);
+  c.lineTo(a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k);
+  c.stroke();
+}
+
+// Csak az érintés után elért csillagokat rajzoljuk meg.
+
+function constellation(p, t, now) {
+  c.save();
+  c.shadowColor = '#ffad7b';
+  c.shadowBlur = 9;
+  c.strokeStyle = '#ffddb0';
+  c.lineWidth = 1.6;
+  for (let i = 1; i < p.length && i <= t + 1; i++) {
+    if (p[i-1] && p[i]) line(p[i-1], p[i], cl(t - i + 1));
+  }
+  c.shadowBlur = 0;
+  const drawn = new Set();
+  p.forEach((point, i) => {
+    if (!point || i > t || mode === 'ready' || drawn.has(point.join())) return;
+    drawn.add(point.join());
+    const radius = index < 2 ? 5 + u * .009 : u * (i < 15 ? .016 : .010);
+    star(c, point[0], point[1], radius);
+  });
+  if (mode === 'ready') {
+    let [X, Y] = p[0],
+      z = sin(now * .003);
+    star(c, X, Y, 14 + z * 2);
+    c.strokeStyle = '#ffdeb489';
+    c.lineWidth = 1;
+    c.beginPath();
+    c.arc(X, Y, 23 + z * 3, 0, T);
+    c.stroke();
+  }
+  c.restore();
+}
+
+function flower(X, Y, r, a) {
+  c.save();
+  c.translate(X, Y);
+  c.rotate(a);
+  c.strokeStyle = '#ffc598';
+  c.lineWidth = .85;
+  for (let i = 0; i < 6; i++) {
+    c.rotate(T / 6);
+    c.beginPath();
+    c.moveTo(0, 0);
+    c.bezierCurveTo(-r * .76, -r * .92, 0, -r * 1.32, r * .24, -r * .84);
+    c.quadraticCurveTo(r * .54, -r * .42, 0, 0);
+    c.fillStyle = '#fe94a944';
+    c.fill();
+    c.stroke();
+  }
+  star(c, 0, 0, r * .31);
+  c.restore();
+}
+
+// A név összeállása és a virágok nyílása
+
+function finale(t, now) {
+  let k = ease(t / 2350),
+    Y = h * .465;
+  for (let [X, J, a, b, l] of points) {
+    let f = 1 - ease((t - l * 620) / 1730),
+      v = f * 2.7;
+    c.globalAlpha = (1 - .92 * k) * (.46 + .47 * l) * cl(t / 450);
+    c.fillStyle = l > .6 ? '#fff9de' : '#f9b484';
+    c.fillRect(x + X + (a * cos(v) - b * sin(v)) * f, Y + J + (b * cos(v) + a * sin(v)) * f, 1 + l, 1 + l);
+  }
+  c.globalAlpha = ease((t - 1500) / 850);
+  c.shadowBlur = 24;
+  c.shadowColor = '#ffb77a';
+  label(NEV, Y + fs * .32, fs, '#ffe1bf');
+  c.shadowBlur = 0;
+  let r = ease((t - 1950) / 880);
+  c.globalAlpha = r;
+  for (let s of [-1, 1]) {
+    for (let j = 0; j < 3; j++) {
+      let v = .18 + j * .13;
+      flower(x + s * v * u, Y + u * (.31 - .04 * j), (.043 + .035 * (j % 2)) * r * u, s * (j + .1 * sin(now * .001)));
+    }
+  }
+  star(c, x, Y + .32 * u, 6);
+  c.globalAlpha = ease((t - 700) / 1200);
+  label(settings.greeting, h * .232, Math.min(w * .078, h * .062));
+  c.globalAlpha = 1;
+}
+let last = 0;
+
+// Animáció időzítése ezredmásodpercben
+
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (now - last < 30) return;
+  last = now;
+  let t = (now - start) * (slow ? 10 : 1),
+    n = slow ? 0 : now;
+  c.drawImage(bg, 0, 0, w, h);
+  drawLanterns(n);
+  for (let [X, Y, a] of stars) {
+    let r = sin(n * .0015 + a);
+    if (r > .65) star(c, X, Y, (r - .64) * 9);
+  }
+  let size = Math.min(w * .09, h * .058);
+  label(settings.date, Math.max(43, h * .083), Math.min(12, w * .03), '#e3b4a0', 'Arial,sans-serif');
+  if (mode === 'ready' || mode === 'trace') {
+    const p = paths[index];
+    const duration = index < 2 ? 1850 : 3200;
+    const fadeStart = duration + 1400;
+    const v = mode === 'ready' ? 0 : t / duration * (p.length - 1);
+    c.globalAlpha = mode === 'ready' ? 1 : 1 - ease((t - fadeStart) / 650);
+    label(settings.scenes[index][0], h * .181, size);
+    label(settings.scenes[index][1], h * .181 + size * 1.14, size, '#f3bfac');
+    constellation(p, v, n);
+    for (let j = 0; j < paths.length; j++) {
+      const px = x + (j - (paths.length - 1) / 2) * 23;
+      if (j === index) star(c, px, h * .735, 6);
+      else dot(c, px, h * .735, 2.4, '#ffe1bfa6');
+    }
+    c.globalAlpha = 1;
+    if (mode === 'trace' && t >= fadeStart + 650) {
+      if (index < paths.length - 1) {
+        index++;
+        state('ready');
+      } else state('form');
+    }
+  } else {
+    finale(mode === 'form' ? t : 4000, n);
+    if (mode === 'form' && t > 3100) state('wish');
+    if (mode === 'fly' || mode === 'end') {
+      if (mode === 'fly' && t < 1650) {
+        for (let i = 26; i >= 0; i--) {
+          let a = (t - i * 18) / 1180;
+          c.globalAlpha = (1 - i / 27) ** 2;
+          star(c, w * (1.12 - 1.24 * a), h * (.05 + .28 * a), i ? 3 : 12);
+        }
+      }
+      c.globalAlpha = mode === 'end' ? 1 : ease((t - 1200) / 900);
+      c.shadowColor = '#210d20';
+      c.shadowBlur = 6;
+      label(settings.ending[0], h * .695, Math.min(w * .046, h * .035));
+      label(settings.ending[1], h * .75, Math.min(w * .046, h * .035));
+      c.shadowBlur = 0;
+      c.globalAlpha = 1;
+      if (mode === 'fly' && t > 2350) state('end');
+    }
+  }
+}
+
+// Jelenetváltás és a gombok feliratai
+
+function state(m) {
+  mode = m;
+  start = performance.now();
+  place();
+  action.disabled = !['ready', 'wish', 'end'].includes(m);
+  action.textContent = m === 'wish' ? settings.wish : m === 'end' ? settings.again : settings.tap;
+  $('live').textContent = m === 'ready' ? settings.scenes[index].join(' ') : m === 'wish' ? settings.greeting + ' ' + NEV + '!' : m === 'end' ? settings.ending.join(' ') : '';
+  if (m === 'form') chime([523, 659, 784, 988, 1047]);
+  if (m === 'ready' || m === 'wish' || m === 'end') action.focus({
+    preventScroll: true
+  });
+}
+action.onclick = hit.onclick = () => {
+  if (mode === 'ready') {
+    chime([440, 554, 659, 880]);
+    state('trace');
+  } else if (mode === 'wish') {
+    chime([1047, 988, 784, 659, 523]);
+    state('fly');
+  } else if (mode === 'end') {
+    index = 0;
+    state('ready');
+  }
+};
+let ac,
+  bus,
+  timer,
+  bar = 0;
+
+// Zene és hangeffektek
+
+function chime(notes, space = .26, level = .06) {
+  if (!bus) return;
+  notes.forEach((f, i) => {
+    let o = ac.createOscillator(),
+      g = ac.createGain(),
+      t = ac.currentTime + i * space;
+    o.frequency.value = f;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(level, t + .045);
+    g.gain.exponentialRampToValueAtTime(.0001, t + 2.7);
+    o.connect(g);
+    g.connect(bus);
+    o.start(t);
+    o.stop(t + 2.8);
+  });
+}
+
+function play() {
+  chime([[196, 294, 370, 494, 590], [165, 247, 330, 392, 494], [131, 196, 262, 330, 440], [147, 220, 294, 370, 440]][bar++ % 4], .72, .035);
+}
+music.onclick = async () => {
+  if (bus) {
+    clearInterval(timer);
+    bus.disconnect();
+    bus = null;
+    music.setAttribute('aria-pressed', 'false');
+    return;
+  }
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    await ac.resume();
+    if (bus) return;
+    bus = ac.createGain();
+    bus.connect(ac.destination);
+    play();
+    timer = setInterval(play, 4320);
+    music.setAttribute('aria-pressed', 'true');
+  } catch {
+    music.hidden = true;
+  }
+};
+action.textContent = settings.tap;
+$('live').textContent = settings.scenes[0].join(' ');
+addEventListener('resize', resize);
+resize();
+document.fonts.load('48px Fraunces').then(resize).catch(() => {});
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

@@ -95,18 +95,35 @@ const CONFIG = {
 // -------------------------------------
 
 const $ = id => document.getElementById(id);
-const M = CONFIG.UZENETEK, KEY = 'szeretautomata-gumi';
-const COLS = ['#e03a4c', '#f2b84b', '#3a9d5d', '#3b6fb6', '#9b59b6', '#ff8fa8', '#2fb5b0'];
-if (location.search.includes('reset')) { try { localStorage.removeItem(KEY); } catch (e) {} }
-let S = {drawn: [], pending: -1};
-try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
-S.drawn = S.drawn.filter(i => i < M.length);
-if (S.pending >= M.length) S.pending = -1;
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
-const remaining = () => M.map((_, i) => i).filter(i => !S.drawn.includes(i) && i !== S.pending);
-const say = t => { $('hint').textContent = t; };
-const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const M = CONFIG.UZENETEK;
 
+const COLS = [
+    '#e03a4c', '#f2b84b', '#3a9d5d',
+    '#3b6fb6', '#9b59b6', '#ff8fa8', '#2fb5b0'
+];
+
+let S = {
+    drawn: [],
+    pending: -1
+};
+
+const save = () => {};
+
+const remaining = () => M
+    .map((_, i) => i)
+    .filter(i => !S.drawn.includes(i) && i !== S.pending);
+
+const say = t => {
+    $('hint').textContent = t;
+};
+
+const shuffle = a => {
+    for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+};
 let busy = false, angle = 0, snd = true, AC;
 function beep(f, d = .08, type = 'sine') {
   if (!snd) return;
