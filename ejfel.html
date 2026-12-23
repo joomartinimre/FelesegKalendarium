@@ -1,0 +1,730 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Az utolsó ajtó · Viktóriának</title>
+<meta name="theme-color" content="#190f1c">
+<script>
+// SZERKESZTHETŐ RÉSZ – üres fájlnevekkel is teljes a történet.
+// Ha van kép, pl. peti: "kepek/dupla-w.jpg". Csak megosztható, kivágott képet használj.
+// A videó opcionális, pl. video: "ejfel.mp4". Helyi próbához nyisd meg a fájlt ?proba végződéssel.
+const film = {
+  peti: "",
+  video: "",
+  lanterns: 15,
+  mondat: "Már az első perctől kezdve tudtam, hogy te vagy az igazi.",
+  idezet: "dupla a W",
+  // Az első sor december 15-én indul, az utolsó után április 15-ére érünk.
+  vers: [
+    ["December", "A kalendárium megnyitotta első ajtaját."],
+    ["November", "Első közös bálozásunk."],
+    ["Október", "Befoglaltuk Budát."],
+    ["Szeptember", "Egy jó cigánybúcsú."],
+    ["Augusztus", "Első közös szülinapozásunk."],
+    ["Július", "Elsőnek közösen a Balatonon."],
+    ["Június", "Együtt táncoltunk ByeAlex-re."],
+    ["Május", "Felfedeztünk egy varázslatos szigetet."],
+    ["Április", "Elhangzott a bűvös szó."]
+  ],
+  // Nap, felirat, rajz vagy jel. A sorrend visszafelé halad.
+  napok: [
+    [24,"Megint éjfél van. Ma visszatekerjük az órát.","clock"],
+    [23,"Az égbolt, amin felköszöntöttelek.","stars"],
+    [22,"Mak Mak Mak!","pet"],
+    [21,"A mi lejátszási listánk. Csupa banger.","♫"],
+    [20,"Amikor bekerültél a családba.","♡"],
+    [19,"Még egy pizza zárás előtt?","penguin"],
+    [18,"Aznap te öltöztethetsz fel.","👔"],
+    [17,"Na, mikor sütsz nekem megint sütit?","🍪"],
+    [16,"Egy utolsó tekerés…","machine"],
+    [15,"Nyolc hónapja mondtál igent.","8"],
+    [14,"Két jegy egy közös mozira.","🎟️"],
+    [13,"Az első közös jégkásánk.","🥤"],
+    [12,"A pingvin még csak most nyitja az éttermet.","penguin"],
+    [11,"„Mivan minyoon.”","▶"],
+    [10,"Egy kis édesség az édesemnek.","🍬"],
+    [9,"A nap, amikor megismertem a barátaidat.","♡"],
+    [8,"Egy lábmasszázs, csak neked.","🎟️"],
+    [7,"Azóta nekem is ez a szerencseszámom.","7"],
+    [6,"A Mikulás zsákját is te töltötted meg.","santa"],
+    [5,"Az első album, amiről meséltem neked.","♫"],
+    [4,"A szerencsehozó szívecske.","♥"],
+    [3,"Amikor még egy reelnek is így örültem.","▶"],
+    [2,"Amikor főztem rád. (közösen)","🍽️"],
+    [1,"„Minden nap kinyithatsz egy ajtót.”","1"]
+  ],
+  stab: [
+    ["Főszerepben", "A legcsodálatosabb ember a világon "],
+    ["Rendezte", "A szerelmed"],
+    ["Vendégszerepben", "A quokka és a pingvin"],
+    ["Catering", "A pizzéria"],
+    ["Költségvetés", "Néhány álmatlan éjszaka"],
+    ["Folytatás", "Már készül ♥"]
+  ],
+  level: `Drágám!
+
+Huszonnégy estén át azt vártam, hogy éjfél legyen, és végre láthassam, mit szólsz a következő ajtóhoz.
+
+Holnap már nem lesz mit kinyitni, de továbbra is minden reggel izgatottan kelek, ha tudom, hogy veled tölthetem a napot.
+
+Boldog karácsonyt, szerelmem! ♥`
+};
+</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;1,400&amp;family=Nunito:wght@500;700&amp;display=swap">
+<style>
+*{box-sizing:border-box}
+body{background:#190f1c;color:#fff0dd;margin:0;text-align:center;font:500 16px Nunito,system-ui,sans-serif}
+#sky,body:before{position:fixed;inset:0;width:100%;height:100%;z-index:-2}
+body:before{content:"";z-index:-1;background:linear-gradient(#14091822,#1c092032 55%,#14091999)}
+[hidden]{display:none!important}
+main{min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:32px 18px}
+section{width:min(100%,850px);min-width:0;animation:appear .82s both}
+h1,h2,.serif{font:400 clamp(36px,7vw,76px)/1.08 Fraunces,Georgia,serif;text-wrap:balance;margin:0;text-shadow:0 3px 20px #2b0d27}
+em{font-weight:400;color:#ffcba6}
+small{font-size:clamp(10px,2.4vw,12px);letter-spacing:.28em;color:#f8ccad;font-weight:700;text-transform:uppercase;display:block;margin-bottom:18px}
+small:before,small:after{content:'✦';margin:0 12px;color:#edb487}
+button,.pick{font:700 15px Nunito,system-ui,sans-serif;cursor:pointer;background:linear-gradient(130deg,#ffe4c7,#eab195);color:#44162a;border:none;border-radius:32px;padding:14px 28px;box-shadow:0 6px 26px #16091c66;transition:filter .25s,scale .25s}
+button:hover,.pick:hover{filter:brightness(1.1);scale:1.04}
+button:focus-visible,video:focus-visible{outline:3px solid white;outline-offset:6px}
+.quiet{color:#ffe7d4;background:#2111289c;border:1px solid #ffdbc849;font-size:13px;font-weight:500;box-shadow:none;padding:10px 20px}
+.door{position:relative;display:block;padding:0;margin:clamp(22px,5vh,50px) auto;width:min(48vw,25vh,220px);aspect-ratio:.63;border-radius:50% 50% 3px 3px / 32% 32% 3px 3px;background:radial-gradient(white 22%,#ffdc9b 72%);box-shadow:0 0 0 5px #481329,0 0 0 7px #d49c79,0 0 0 13px #371526,0 0 0 14px #dfa77c,0 0 55px #ffae6680,0 18px 26px #240e24;perspective:800px}
+.panel{display:grid;place-content:center;position:absolute;inset:0;border-radius:inherit;color:#ffe1b3;background:repeating-linear-gradient(90deg,transparent 0 12%,#300d201c 12% 12.6%),linear-gradient(130deg,#ac4360,#701937 52%,#44132e);transform-origin:left;transition:transform 1.3s;box-shadow:inset 0 0 18px #3b0a23}
+.panel:before{content:"";position:absolute;inset:6%;border:1px solid #e8ad7b;border-radius:inherit}
+.panel:after{content:"";position:absolute;right:11%;top:58%;width:7%;aspect-ratio:1;border-radius:50%;background:radial-gradient(at 35% 20%,#fff5cd,#c38647 65%,#6a3616);box-shadow:0 4px 6px #371225}
+.panel b{font:400 min(16vw,9vh,80px) Fraunces,Georgia,serif;text-shadow:0 2px 6px #240919}
+.panel i{font:normal min(6vw,4vh) Georgia;color:#ffdfa9;animation:pulse 2s infinite}
+.open .panel{transform:rotateY(-108deg)}
+.open{animation:light 1.4s both;pointer-events:none}
+#intro h2,#memory h2{font-size:clamp(30px,5.6vw,56px);max-width:22ch;margin:auto}
+#art{height:min(40svh,360px);display:grid;place-items:center;margin:auto}
+#art svg{height:min(38vh,330px);width:min(90%,420px);overflow:visible;filter:drop-shadow(0 10px 12px #16091a55);animation:float 3s ease-in-out infinite}
+#art .walk{animation:arrive 4s both}
+#art .heart{animation:pop 3.8s both;transform-origin:150px 240px}
+#eO,#eS,#mS,#mC,#mF,.zzz{display:none}
+#headg{transform-origin:150px 200px;animation:nod 1.6s infinite}
+#caption{font-size:clamp(24px,4.7vw,42px);max-width:24ch;margin:12px auto;min-height:3.4em}
+#skip{position:fixed;right:16px;bottom:max(15px,env(safe-area-inset-bottom))}
+#player{background:#100915;width:100%;max-height:68svh;border-radius:14px;box-shadow:0 14px 60px #0e061598;margin:10px auto 16px}
+#memory p{font-size:clamp(17px,3vw,24px);text-wrap:balance}
+#movie h2{margin-bottom:26px}
+#movie button,.pick{margin:8px;display:inline-block}
+#roll{height:65svh;overflow:hidden;mask-image:linear-gradient(transparent,black 14% 86%,transparent)}
+#names{animation:credits 21s linear forwards}
+#names p{margin:0 auto 7vh;font:400 clamp(27px,5vw,46px) Fraunces,Georgia,serif}
+#names small{margin:0 0 9px}
+article{max-width:550px;margin:12px auto 24px;text-align:left;background:#fff0da;color:#4b2031;box-shadow:inset 0 0 0 8px #fff0da,inset 0 0 0 9px #ce9c7d,0 24px 60px #1c091d75;padding:clamp(30px,6vw,54px);font:400 clamp(17px,3.8vw,22px)/1.52 Fraunces,Georgia,serif;white-space:pre-wrap;border-radius:6px}
+@keyframes credits{from{transform:translateY(65svh)}to{transform:translateY(-100%)}}
+@keyframes appear{from{opacity:0;transform:translateY(9px)}}
+@keyframes pulse{50%{text-shadow:0 0 18px #ffe4a3;opacity:.65}}
+@keyframes light{to{box-shadow:0 0 80px 55px #fff2cc,0 0 0 120vmax #ffefd7;scale:1.12}}
+@keyframes float{50%{transform:translateY(-9px)}}
+@keyframes nod{50%{transform:rotate(-5deg)}}
+@keyframes arrive{from{transform:translateX(-70vw)}30%,75%{transform:translateX(0)}to{transform:translateX(75vw)}}
+@keyframes pop{0%,30%{opacity:0;transform:translateY(5px) scale(.2)}45%{opacity:1}to{transform:translateY(-160px) scale(1.6)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#roll{height:auto;mask-image:none}}
+main{grid-template-columns:minmax(0,1fr)}
+#midnight{--dial:min(72vw,42vh,340px)}
+.dial{width:var(--dial);height:var(--dial);border-radius:50%;margin:4vh auto;position:relative;background:radial-gradient(circle,#50253d,#210f25 69%);border:2px solid #f4c098;box-shadow:0 0 0 6px #401729,0 0 0 7px #c28967,0 0 65px #ff996247,inset 0 0 30px #130a1d}
+.dial i{position:absolute;inset:4%;transform:rotate(var(--a))}
+.dial i:before{content:"";display:block;width:1px;height:2%;margin:auto;background:#dda87d}
+.dial i:nth-child(5n+1):before{height:5%;width:2px;background:#ffe0ac}
+.dial b{position:absolute;inset:0;transform:rotate(var(--a))}
+.dial b:before{content:"";position:absolute;bottom:50%;left:50%;transform:translateX(-50%);width:5px;height:30%;border-radius:100% 100% 3px 3px;background:#f4cf98;box-shadow:0 0 9px #fcbd6b6b}
+#minute:before{height:39%;width:3px}
+#second:before{height:49%;bottom:42%;width:2px;background:#ff8293}
+.dial:after{content:"";position:absolute;inset:47%;background:#ffe5ad;border-radius:100%;box-shadow:0 0 20px #ffc277}
+.dial span{position:absolute;inset:12% 0 auto;font:400 calc(var(--dial)*.08) Georgia;color:#efc599}
+#digits{position:absolute;inset:auto 0 18%;font:400 calc(var(--dial)*.078) Georgia;font-variant-numeric:tabular-nums;letter-spacing:.08em}
+#midnight p{font-size:clamp(23px,5vw,36px);margin-bottom:26px}
+#clockDay{margin-top:0}
+#count{letter-spacing:.18em}
+#track{display:flex;align-items:center;justify-content:center;gap:4px;margin:12px auto 23px}
+#track i{width:min(2.5vw,13px);height:3px;background:#ffe7c344;border-radius:3px}
+#track .passed{background:#eebd9d}
+#track .now{box-shadow:0 0 10px #ffc487;background:white;height:6px}
+#art,#art svg{height:min(32svh,285px)}
+#art .walk{animation:float 3s infinite}
+#art .heart{animation-duration:2.6s}
+#art .symbol{font:400 min(22vw,15vh,130px) Georgia;filter:drop-shadow(0 0 18px #ffa76f);color:#ffd7a3;animation:float 3s infinite}
+#art .stars{font:italic 400 min(16vw,12vh,96px) Fraunces,Georgia,serif}
+#caption{font-size:clamp(22px,5vw,39px);line-height:1.2;min-height:3.7em;text-shadow:0 2px 12px #160912}
+.controls{display:flex;flex-wrap:wrap;justify-content:center;gap:9px}
+.controls button{padding:10px 16px}
+#jump{margin-top:18px;background:none;border:none;color:#ffe0c9;text-decoration:underline;text-underline-offset:5px}
+#poem{display:grid;align-content:center;min-height:38svh;margin:16px auto;text-shadow:0 2px 10px #14071b}
+#poem p{font:400 clamp(17px,4.7vw,31px)/1.4 Fraunces,Georgia,serif;margin:3px 0;color:#ffddce}
+#poem p:nth-child(5){margin-top:16px}
+#poem p:last-child{color:#fff8da}
+#reveal h2{font-size:clamp(29px,5vw,48px);margin:auto;max-width:23ch}
+#proof{margin:24px auto;animation:appear 1.1s both}
+#proof img{display:block;max-width:min(100%,520px);max-height:46svh;object-fit:contain;border-radius:16px;margin:auto;box-shadow:0 10px 35px #0f04196b}
+#quote{display:inline-block;font-size:clamp(27px,6vw,48px);background:#782e51;border-radius:25px 25px 3px 25px;padding:14px 28px}
+#testbox{background:#1b0c1def;padding:24px;border:1px solid #edc49366;border-radius:18px}
+#testbox label{display:block;margin:20px auto}
+#testbox input{display:block;max-width:100%;margin:10px auto}
+@media(max-height:570px){main{padding:16px}#art,#art svg{height:24vh}#caption{min-height:2.5em}#midnight{--dial:36vh}}
+@media(prefers-reduced-motion:reduce){#art .walk,#art .symbol,#proof{animation:none}}
+</style></head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<main>
+<section hidden id="cover">
+  <small id="date">December 24.</small>
+  <h1 id="heading">Az utolsó <em>ajtó</em></h1>
+  <button class="door" id="door" aria-label="Ajtó kinyitása"><span class="panel"><i>✦</i><b id="number">24</b><i>❧</i></span></button>
+  <button id="open">Kinyitom</button>
+</section>
+<section hidden id="intro"><h2 id="line"></h2></section>
+<section id="midnight">
+  <small id="clockDay">December 23.</small>
+  <div class="dial" id="dial" aria-hidden="true">
+    <span>XII</span><output id="digits">23:59:56</output>
+    <b id="hour"></b><b id="minute"></b><b id="second"></b>
+  </div>
+  <p class="serif" id="ritual">Mindig éjfélkor bontunk.</p>
+  <button id="begin">Üssön éjfélt ✦</button>
+</section>
+<section hidden id="testbox">
+  <h2>Főpróba</h2>
+  <label>Peti képernyőképe<input type="file" id="photoPick" accept="image/*"></label>
+  <label>Opcionális rövid videó<input type="file" id="videoPick" accept="video/*"></label>
+  <button id="try">Kezdés</button> <button class="quiet" id="tryEnd">A csattanóhoz</button>
+</section>
+<section hidden id="cast">
+  <small id="count"></small>
+  <div id="day"><div id="art"></div><h2 id="caption"></h2></div>
+  <div hidden id="poem"></div>
+  <div id="track" aria-hidden="true"></div>
+  <div class="controls"><button id="prev" class="quiet">← Vissza</button><button id="pause">Szünet</button><button id="forward" class="quiet">Tovább →</button></div>
+  <button class="quiet" id="jump">A nyolc hónaphoz</button>
+</section>
+<section hidden id="movie">
+  <small>December 1.</small><h2>Még egy pillanat…</h2>
+  <video id="player" controls playsinline preload="metadata"></video>
+  <p id="error" hidden>A videó nem indult el. A történet folytatható.</p>
+  <button id="next">Tovább</button>
+</section>
+<section hidden id="reveal">
+  <small id="april">Április 15.</small>
+  <h2 id="truth"></h2>
+  <div id="proof" hidden>
+    <small>Ahogy Petinek írtam</small>
+    <img hidden id="photo" alt="Peti beszélgetése velem – dupla a W">
+    <span id="quote" hidden></span>
+  </div>
+  <button id="read">És hogy mondtam ezt Petinek?</button>
+</section>
+<section hidden id="credits"><div id="roll"><div id="names"></div></div><button id="continue" class="quiet">Tovább</button></section>
+<section hidden id="letter"><article id="text"></article><button id="again">Újra az elejétől</button></section>
+
+</main>
+<template id="santa">
+<svg class="walk" viewBox="0 0 300 340">
+<g fill="#32162a"><rect x="82" y="270" width="62" height="32" rx="14"/><rect x="155" y="270" width="62" height="32" rx="14"/></g>
+<path fill="#9b542b" d="M75 143Q-13 264 86 280L128 225 71 112 43 114Z"/>
+<rect x="75" y="128" width="150" height="151" rx="54" fill="#cc2841"/>
+<path stroke="#361932" stroke-width="20" d="M75 227H225"/><rect x="133" y="213" width="34" height="28" fill="none" stroke="#ffd277" stroke-width="7"/>
+<ellipse cx="150" cy="139" rx="72" ry="76" fill="#fff3df"/>
+<ellipse cx="150" cy="120" rx="57" ry="43" fill="#ffbf9b"/>
+<path d="M86 89Q123 -30 244 86Q172 64 211 96" fill="#d62c43"/>
+<circle cx="242" cy="88" r="20" fill="#fff5ec"/><rect x="76" y="76" width="146" height="30" rx="15" fill="#fff5ec"/>
+<circle cx="128" cy="124" r="5"/><circle cx="172" cy="124" r="5"/>
+<ellipse cx="150" cy="150" rx="44" ry="13" fill="#fff"/><circle cx="150" cy="141" r="12" fill="#ee8775"/>
+<path d="M136 167Q150 182 164 167" fill="#a02a3b"/>
+</svg></template>
+<template id="penguin">
+<svg viewBox="0 0 300 340">
+<ellipse cx="107" cy="289" rx="44" ry="15" fill="#ffa74a"/><ellipse cx="192" cy="289" rx="44" ry="15" fill="#ffa74a"/>
+<ellipse cx="150" cy="168" rx="100" ry="125" fill="#1e1b31"/>
+<path d="M150 98C82 26 35 150 87 172Q32 289 150 289Q268 289 213 172C265 150 218 26 150 98" fill="#fff4e3"/>
+<circle cx="119" cy="130" r="8"/><circle cx="181" cy="130" r="8"/>
+<path d="M130 147Q150 133 170 147L150 161Z" fill="#ff9e38"/>
+<path d="M150 185L114 169V201L186 169V201Z" fill="#c72139"/>
+<ellipse cx="150" cy="246" rx="122" ry="24" fill="#ffe2c6"/>
+<ellipse cx="150" cy="232" rx="102" ry="27" stroke="#c57330" stroke-width="10" fill="#ffca59"/>
+<g fill="#bd3026"><ellipse cx="88" cy="231" rx="13" ry="7"/><ellipse cx="148" cy="218" rx="13" ry="7"/><ellipse cx="198" cy="238" rx="15" ry="7"/><ellipse cx="130" cy="245" rx="12" ry="6"/></g>
+</svg></template>
+<template id="machine">
+<svg viewBox="0 0 300 340">
+<circle cx="150" cy="125" r="98" stroke="#ffe0bd" stroke-width="5" fill="#ffdad933"/>
+<g id="balls"></g><rect x="91" y="18" rx="13" width="118" height="25" fill="#e43743"/>
+<path fill="#cf283e" d="M75 195H225L249 300H51Z"/>
+<rect x="114" y="218" width="72" height="64" rx="16" fill="#471629" stroke="#ffbf66" stroke-width="6"/>
+<path class="heart" d="M150 269C73 220 132 195 150 225C168 195 227 220 150 269" fill="#ff6480" stroke="#ffe1c1" stroke-width="3"/>
+</svg></template>
+<template id="pet"><svg id="q" viewBox="0 0 300 340" preserveAspectRatio="xMidYMax meet">
+    <path d="M18 306 L62 206 L106 306Z" fill="#1f5c3d"/><path d="M30 250 L62 186 L94 250Z" fill="#287a4f"/>
+    <circle cx="52" cy="248" r="3.5" fill="#f2b84b"/><circle cx="74" cy="270" r="3.5" fill="#ff7d9a"/><circle cx="62" cy="214" r="3.5" fill="#f2b84b"/><circle cx="62" cy="184" r="5" fill="#f2b84b"/>
+    <path d="M200 306 L240 222 L282 306Z" fill="#1f5c3d"/><path d="M212 258 L240 204 L270 258Z" fill="#287a4f"/>
+    <circle cx="232" cy="262" r="3.5" fill="#ff7d9a"/><circle cx="252" cy="284" r="3.5" fill="#f2b84b"/><circle cx="240" cy="202" r="5" fill="#f2b84b"/>
+    <ellipse cx="150" cy="318" rx="146" ry="22" fill="#eaf4fa"/>
+    <ellipse cx="150" cy="312" rx="86" ry="9" fill="rgba(0,0,0,.18)"/>
+    <g id="bodyg">
+      <ellipse cx="226" cy="284" rx="17" ry="8" transform="rotate(-25 226 284)" fill="#9a7348"/>
+      <ellipse cx="112" cy="304" rx="26" ry="12" fill="#9a7348"/><ellipse cx="188" cy="304" rx="26" ry="12" fill="#9a7348"/>
+      <ellipse cx="150" cy="234" rx="78" ry="70" fill="#b98e5e"/>
+      <ellipse id="belly" cx="150" cy="250" rx="48" ry="46" fill="#ead7b5"/>
+      <ellipse cx="82" cy="244" rx="15" ry="30" transform="rotate(14 82 244)" fill="#a77f50"/><ellipse cx="218" cy="244" rx="15" ry="30" transform="rotate(-14 218 244)" fill="#a77f50"/>
+    </g>
+    <g id="headg">
+      <g id="earL"><circle cx="84" cy="104" r="18" fill="#b98e5e"/><circle cx="84" cy="106" r="9" fill="#e8b6a0"/></g>
+      <g id="earR"><circle cx="216" cy="104" r="18" fill="#b98e5e"/><circle cx="216" cy="106" r="9" fill="#e8b6a0"/></g>
+      <ellipse cx="150" cy="144" rx="72" ry="60" fill="#c49a66"/>
+      <ellipse cx="150" cy="168" rx="42" ry="28" fill="#ead7b5"/>
+      <ellipse cx="104" cy="158" rx="12" ry="7" fill="#ff9db1" opacity=".45"/><ellipse cx="196" cy="158" rx="12" ry="7" fill="#ff9db1" opacity=".45"/>
+      <g id="eO"><circle cx="120" cy="130" r="9" fill="#2b1d17"/><circle cx="180" cy="130" r="9" fill="#2b1d17"/><circle cx="123" cy="127" r="3" fill="#fff"/><circle cx="183" cy="127" r="3" fill="#fff"/></g>
+      <g id="eH" fill="none" stroke="#2b1d17" stroke-width="4" stroke-linecap="round"><path d="M108 133 Q120 116 132 133"/><path d="M168 133 Q180 116 192 133"/></g>
+      <g id="eS" fill="none" stroke="#2b1d17" stroke-width="4" stroke-linecap="round"><path d="M109 128 Q120 138 131 128"/><path d="M169 128 Q180 138 191 128"/></g>
+      <ellipse id="nose" cx="150" cy="153" rx="13" ry="9" fill="#3a2a22"/><ellipse cx="146" cy="150" rx="4" ry="2.5" fill="#fff" opacity=".5"/>
+      <g fill="none" stroke="#3a2a22" stroke-width="3" stroke-linecap="round">
+        <path d="M150 162 V174"/>
+        <path id="mS" d="M126 172 Q150 196 174 172"/>
+        <path id="mF" d="M132 184 Q150 172 168 184"/>
+      </g>
+      <g id="mO"><path d="M128 172 Q150 210 172 172 Z" fill="#7a2b2b"/><ellipse cx="150" cy="191" rx="11" ry="6" fill="#e86b7f"/></g>
+      <ellipse id="mC" cx="150" cy="182" rx="12" ry="10" fill="#7a2b2b"/>
+      <rect x="96" y="196" width="108" height="22" rx="11" fill="#2f7d4f"/>
+      <rect x="120" y="196" width="12" height="22" fill="#c8202f"/><rect x="152" y="196" width="12" height="22" fill="#c8202f"/><rect x="178" y="196" width="12" height="22" fill="#c8202f"/>
+      <rect x="170" y="208" width="22" height="46" rx="8" fill="#2f7d4f"/><rect x="170" y="226" width="22" height="9" fill="#c8202f"/>
+      <path d="M92 100 Q150 -14 208 100 Z" fill="#c8202f"/>
+      <ellipse cx="150" cy="100" rx="64" ry="13" fill="#fff"/>
+      <circle id="pom" cx="150" cy="40" r="13" fill="#fff"/>
+      <text class="zzz" x="204" y="76" font-size="22" fill="#cfe3f7" font-family="Georgia">Zzz</text>
+    </g>
+    <circle id="mouthT" cx="150" cy="180" r="3" fill="none"/>
+  </svg></template>
+<script>
+const settings = film;
+
+const $ = id => document.getElementById(id),
+  canvas = $('sky'),
+  c = canvas.getContext('2d'),
+  bg = document.createElement('canvas'),
+  b = bg.getContext('2d'),
+  action = $('action'),
+  hit = $('hit'),
+  music = $('music');
+const slow = matchMedia('(prefers-reduced-motion: reduce)').matches,
+  Pi = Math.PI,
+  T = 2 * Pi,
+  cos = Math.cos,
+  sin = Math.sin,
+  cl = x => Math.max(0, Math.min(1, x)),
+  ease = x => cl(x) ** 2 * (3 - 2 * cl(x));
+let w,
+  h,
+  d,
+  u,
+  x,
+  y,
+  seed,
+  stars,
+  paths,
+  points,
+  fs,
+  mode = 'ready',
+  index = 0,
+  start = 0;
+
+// Rajzolási segédfüggvények
+
+function rnd() {
+  seed = 1664525 * seed + 1013904223 >>> 0;
+  return seed / 4294967296;
+}
+
+function dot(g, X, Y, r, col) {
+  g.fillStyle = col;
+  g.beginPath();
+  g.arc(X, Y, r, 0, T);
+  g.fill();
+}
+
+function glow(g, X, Y, r, color) {
+  let a = g.createRadialGradient(X, Y, 0, X, Y, r);
+  a.addColorStop(0, color);
+  a.addColorStop(1, color.slice(0, 7) + '00');
+  g.fillStyle = a;
+  g.fillRect(X - r, Y - r, r * 2, r * 2);
+}
+
+function poly(g, p, col) {
+  g.beginPath();
+  for (let [X, Y] of p) g.lineTo(X, Y);
+  g.fillStyle = col;
+  g.fill();
+}
+
+function star(g, X, Y, r) {
+  glow(g, X, Y, 5 * r, '#ffb47574');
+  glow(g, X, Y, 2 * r, '#ffc282ba');
+  poly(g, [[X, Y - r * 1.35], [X + r * .16, Y - r * .16], [X + r, Y], [X + r * .16, Y + r * .16], [X, Y + r * 1.35], [X - r * .16, Y + r * .16], [X - r, Y], [X - r * .16, Y - r * .16]], '#fff3cb');
+  dot(g, X, Y, r * .26, '#fffef1');
+}
+
+// Tajvani égi lámpások. Minden lámpás saját magasságból indul.
+
+function line(a,b){c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke()}
+function drawLanterns(time) {
+  const count = settings.lanterns;
+  for (let i = 0; i < count; i++) {
+    const depth = (i * .618 + .65) % 1;
+    const phase = (i * .3471 + .24 + time / (53000 - depth * 23000)) % 1;
+    const side = i % 2 ? 1 : -1;
+    const drift = sin(time / 4300 + i * 7) * .023;
+    const offset = .07 + i * .227 % .32 * (1 - .84 * depth) + drift;
+    const left = side < 0 ? w * offset : w * (1 - offset);
+    const top = h * (.81 - phase * .84);
+    const size = Math.min(42, u * .12) * (.2 + depth ** 2);
+    const fade = ease(phase / .21) * ease((1 - phase) / .18);
+    const light = .92 + .06 * sin(time / 207 + i) + .02 * sin(time / 83);
+    c.save();
+    const moonDistance = Math.hypot(left - x - Math.min(w * .365, h * .4), top - h * .303);
+    const moonFade = ease((moonDistance - u * .075) / size);
+    const headingFade = ease((Math.abs(top / h - .19) - .06) / .05);
+    const textFade = mode === "ready" || mode === "trace" ? 1 : ease((Math.abs(top / h - .465) - .055) / .06);
+    c.globalAlpha = moonFade * (.16 + .84 * headingFade) * (.08 + .92 * textFade) * fade * (.55 + .45 * depth) * light;
+    c.translate(left, top);
+    c.rotate(.095 * sin(time / 1850 + i));
+    c.scale(size, size);
+    glow(c, 0, .18, 1.65, '#fe652e58');
+    glow(c, 0, .26, .81, '#ffb4388c');
+    const paper = c.createLinearGradient(0, -.55, 0, .48);
+    for (const [stop, color] of [[0, '#bc2432'], [.27, '#ed4827'], [.62, '#ff8735'], [.88, '#ffdf7b'], [1, '#e46121']]) paper.addColorStop(stop, color);
+    c.beginPath();
+    c.moveTo(-.25, .42);
+    c.lineTo(-.39, -.27);
+    c.quadraticCurveTo(-.39, -.55, 0, -.55);
+    c.quadraticCurveTo(.39, -.55, .39, -.27);
+    c.lineTo(.25, .42);
+    c.quadraticCurveTo(0, .52, -.25, .42);
+    c.fillStyle = paper;
+    c.fill();
+    poly(c, [[-.39, -.27], [-.19, -.36], [-.11, .44], [-.25, .42]], '#9c123440');
+    poly(c, [[.39, -.27], [.18, -.36], [.12, .44], [.25, .42]], '#9c123455');
+    c.strokeStyle = '#ffdc9377';
+    c.lineWidth = .016;
+    for (const side of [-1, 1]) line([side * .19, -.37], [side * .12, .42]);
+    c.beginPath();
+    c.ellipse(0, .425, .244, .056, 0, 0, T);
+    c.fillStyle = '#be4821';
+    c.fill();
+    glow(c, 0, .35, .36, '#fff093eb');
+    dot(c, 0, .392, .074, '#fff5b4');
+    c.restore();
+  }
+}
+
+
+// Állandó háttér, hegyek, hold és fenyves
+
+function landscape() {
+  let grad = b.createLinearGradient(0, 0, 0, h);
+  ['#130e20', '#25142e', '#47203f', '#943852', '#f49d81', '#37182e'].forEach((v, i) => grad.addColorStop([0, .27, .54, .69, .8, 1][i], v));
+  b.fillStyle = grad;
+  b.fillRect(0, 0, w, h);
+  glow(b, x, .795 * h, w * .54, '#ffb57d65');
+  for (let i = 0; i < 160; i++) {
+    let a = rnd();
+    glow(b, w * a, h * (.65 - .45 * a + .14 * sin(a * 7) + rnd() * .2), rnd() * u * .55 + 5, i % 2 ? '#ee839607' : '#e3b4a008');
+  }
+  stars = [];
+  for (let i = 0; i < Math.min(4400, w * h / 325); i++) {
+    let X = w * rnd(),
+      Y = h * .8 * rnd(),
+      r = rnd() ** 5;
+    b.globalAlpha = .16 + rnd() * .68;
+    dot(b, X, Y, .28 + r, '#ffe5cf');
+    if (r > .94 && Math.abs(X - x) > u * .49) stars.push([X, Y, rnd() * 6]);
+  }
+  b.globalAlpha = 1;
+  let mx = x + Math.min(w * .365, h * .4),
+    my = h * .303,
+    mr = u * .075;
+  glow(b, mx, my, mr * 4, '#ffe1b634');
+  b.save();
+  b.translate(mx, my);
+  b.rotate(-.56);
+  b.beginPath();
+  b.arc(0, 0, mr, -1.27, 1.27, true);
+  b.bezierCurveTo(-mr * .91, mr * .57, -mr * .91, -mr * .57, mr * cos(1.27), -mr * sin(1.27));
+  b.fillStyle = '#ffdfb4';
+  b.shadowBlur = 14;
+  b.shadowColor = '#ffc18e';
+  b.fill();
+  b.restore();
+  for (let j = 0; j < 4; j++) {
+    let col = ['#7a3550', '#54243e', '#351931', '#190f21'][j],
+      p = [[0, h]],
+      noise = 0;
+    for (let i = 0; i <= w + 3; i += 3) {
+      noise = .92 * noise + (rnd() - .5) * .006 * h;
+      let z = i / w,
+        Y = h * (.78 + j * .055 - Math.abs(z - .5) * .18 + .024 * sin(z * 12 + j * 4) + .011 * sin(z * 34 + j)) + noise;
+      p.push([i, Y]);
+      if (j >= 2 && rnd() < .59) {
+        let H = (.009 + .052 * rnd() ** 2) * h * (j - 1) * (.5 + Math.abs(z - .5));
+        pine(i, Y + 4, H, col);
+      }
+    }
+    poly(b, [...p, [w, h]], col);
+  }
+  function pine(X, Y, H, col) {
+    for (let k = 0; k < 6; k++) {
+      let a = Y - H + k * H * .124,
+        r = H * (.07 + k * .025);
+      poly(b, [[X, a], [X - r, a + .39 * H], [X, a + .34 * H], [X + r, a + .39 * H]], col);
+    }
+  }
+  for (let j = 0; j < 2; j++) for (let i = 0; i < 25; i++) {
+    let z = rnd() ** 2 * .3;
+    pine((j ? 1 - z : z) * w, h * 1.03, h * (.19 + .23 * rnd()) * (1 - z * 2.7), '#120c1b');
+  }
+}
+
+// A csillagképek és a név pontjainak újraszámítása
+
+function resize() {
+  w = canvas.clientWidth;
+  h = canvas.clientHeight;
+  d = Math.min(devicePixelRatio || 1, 2);
+  x = w / 2;
+  y = h * .49;
+  u = Math.min(w * .75, h * .39);
+  for (let g of [c, b]) {
+    g.canvas.width = w * d;
+    g.canvas.height = h * d;
+    g.setTransform(d, 0, 0, d, 0, 0);
+  }
+  seed = 2312;
+  landscape();
+
+}
+function draw(time) {
+  requestAnimationFrame(draw);
+  if (time - lastPaint < 33 || document.hidden) return;
+  lastPaint = time;
+  c.drawImage(bg,0,0,w,h);
+  const t = slow ? 0 : time;
+  for (const [px,py,a] of stars) {
+    const light = sin(t*.0015+a);
+    if(light>.65) star(c,px,py,(light-.64)*9);
+  }
+  drawLanterns(t);
+  for(let i=0;i<80;i++){
+    const px=(i*117.3+12*sin(t*.0006+i))%w;
+    const py=(i*173.7+t*(.012+i%4*.009))%h;
+    dot(c,px,py,.55+i%5*.26,'#fff6ee99');
+  }
+}
+let lastPaint=-100;
+addEventListener('resize',resize);
+resize();
+requestAnimationFrame(draw);
+
+// Jelenetek. A továbblépés mindig törli az előző időzítőt.
+let timer, secret=false, position=0, paused=false, bell;
+const player=$('player');
+const preview=new URLSearchParams(location.search).has('proba');
+const pause=(fn,ms)=>{clearTimeout(timer);timer=setTimeout(fn,ms)};
+function show(id){
+  clearTimeout(timer);
+  for(const section of document.querySelectorAll('section')) section.hidden=section.id!==id;
+  scrollTo(0,0);
+}
+function changeText(id,text){
+  $(id).textContent=text;
+  if(!slow) $(id).animate([{opacity:0},{opacity:1}],{duration:700});
+}
+function cover(final){
+  secret=final;
+  $('door').classList.remove('open');
+  $('door').disabled=$('open').disabled=false;
+  $('date').textContent=final?'A 25. ajtó':'December 24.';
+  $('heading').innerHTML=final?'Az összes <em>többi nap</em>':'Az utolsó <em>ajtó</em>';
+  $('number').textContent=final?'∞':'24';
+  show('cover');
+}
+$('door').onclick=$('open').onclick=()=>{
+  $('door').disabled=$('open').disabled=true;
+  $('door').classList.add('open');
+  pause(()=>secret?show('letter'):startDays(),slow?0:1350);
+};
+
+  // Az órát a jelenet vezérli, nem a készülék dátuma.
+for(let i=0;i<60;i++){
+  const mark=document.createElement('i');
+  mark.style.setProperty('--a',i*6+'deg');
+  $('dial').append(mark);
+}
+function ring(frequency,duration,delay=0){
+  if(!bell)return;
+  const note=bell.createOscillator(),gain=bell.createGain(),t=bell.currentTime+delay;
+  note.frequency.value=frequency;
+  gain.gain.setValueAtTime(.052,t);
+  gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
+  note.connect(gain);gain.connect(bell.destination);
+  note.start(t);note.stop(t+duration);
+}
+function clock(left){
+  $('digits').textContent=left?'23:59:'+String(60-left):'00:00:00';
+  $('clockDay').textContent=left?'December 23.':'December 24.';
+  $('hour').style.setProperty('--a',-left/120+'deg');
+  $('minute').style.setProperty('--a',-left/10+'deg');
+  $('second').style.setProperty('--a',-left*6+'deg');
+}
+function reset(){
+  paused=false;film.lanterns=15;
+  show('midnight');clock(4);
+  $('ritual').textContent='Mindig éjfélkor bontunk.';
+  $('begin').hidden=false;
+}
+$('begin').onclick=()=>{
+  $('begin').hidden=true;
+  try{bell=bell||new (window.AudioContext||window.webkitAudioContext)();bell.resume().catch(()=>{})}catch{}
+  function tick(left){
+    clock(left);
+    if(left){ring(920,.064);pause(()=>tick(left-1),1000)}
+    else{
+      ring(523,2.4);ring(784,2,.15);ring(1046,1.8,.32);
+      changeText('ritual','Most már kinyithatod. ♥');
+      pause(()=>cover(false),1950);
+    }
+  }
+  tick(4);
+};
+function startDays(){
+  show('intro');changeText('line','Huszonnégy éjfél. És ha most visszafelé indulnánk?');
+  pause(()=>timeline(0),3400);
+}
+function illustration(template,label){
+  $('art').replaceChildren();
+  if($(template) && $(template).content) $('art').append($(template).content.cloneNode(true));
+  else{
+    const icon=document.createElement('div');
+    icon.className=template==='stars'?'symbol stars':'symbol';
+    icon.textContent=template==='stars'?'Szerelmem':template==='clock'?'00:00':template;
+    if(template==='clock')icon.style.fontSize='min(16vw,11vh)';
+    $('art').append(icon);
+  }
+  if(template==='machine'){
+    for(let j=0;j<20;j++){
+      const angle=j*2.4, radius=Math.sqrt(j)*18;
+      const ball=document.createElementNS('http://www.w3.org/2000/svg','circle');
+      ball.setAttribute('cx',150+radius*cos(angle));
+      ball.setAttribute('cy',125+radius*sin(angle));
+      ball.setAttribute('r',17);
+      ball.setAttribute('fill',['#f58593','#de3749','#ffc268','#93c4b8'][j%4]);
+      $('balls').append(ball);
+    }
+
+  }
+  film.lanterns=template==='stars'?30:12;
+  changeText('caption',label);
+}
+const days=film.napok.length,total=days+film.vers.length;
+function timeline(at){
+  if(at>=total)return reveal();
+  position=Math.max(0,at);
+  const verse=position>=days;
+  const k=verse?position-days:position;
+  show('cast');
+  $('day').hidden=verse;
+  $('poem').hidden=!verse;
+  if(verse){
+    $('count').textContent=film.vers[k][0]+' 15. · '+(film.vers.length-k)+'. hónap';
+    $('poem').replaceChildren();
+    film.vers.slice(0,k+1).forEach(([,line],j)=>{
+      const p=document.createElement('p');
+      p.textContent=line;
+      $('poem').append(p);
+      if(!slow&&j===k)p.animate([{opacity:0},{opacity:1}],{duration:750});
+    });
+  }else{
+    const [day,text,art]=film.napok[k];
+    $('count').textContent='December '+day+'.';
+    illustration(art,text);
+  }
+  $('prev').disabled=position===0;
+  $('pause').textContent=paused?'Folytatás':'Szünet';
+  $('jump').hidden=verse;
+  $('track').replaceChildren();
+  for(let i=0;i<(verse?film.vers.length:days);i++){
+    const dot=document.createElement('i');
+    dot.className=i===k?'now':i<k?'passed':'';
+    $('track').append(dot);
+  }
+  if(!paused)pause(advance,position===total-1?6200:verse?3200:$(film.napok[k][2])?.content?4000:2800);
+}
+function advance(){
+  if(position===days-1)return beforePoem();
+  timeline(position+1);
+}
+function beforePoem(){
+  film.lanterns=15;
+  if(!film.video)return bridge();
+  show('movie');
+  $('error').hidden=true;
+  player.onerror=()=>$('error').hidden=false;
+  player.src=film.video;
+}
+function bridge(){
+  player.pause();
+  show('intro');
+  changeText('line','Az első ajtónál elfogyott a december. De nekünk van még nyolc hónapunk.');
+  pause(()=>timeline(days),4300);
+}
+$('next').onclick=player.onended=bridge;
+$('jump').onclick=beforePoem;
+$('prev').onclick=()=>timeline(position-1);
+$('forward').onclick=advance;
+$('pause').onclick=()=>{
+  paused=!paused;
+  if(paused){clearTimeout(timer);$('pause').textContent='Folytatás'}
+  else timeline(position);
+};
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden&&!$('cast').hidden&&!paused)$('pause').click();
+});
+function reveal(){
+  show('reveal');
+  $('truth').textContent=film.mondat;
+  $('proof').hidden=true;
+  $('read').textContent='És hogy mondtam ezt Petinek?';
+  $('read').onclick=()=>{
+    $('proof').hidden=false;
+    $('quote').textContent=film.idezet;
+    $('quote').hidden=false;
+    $('photo').hidden=true;
+    if(film.peti){
+      $('photo').onload=()=>{$('photo').hidden=false;$('quote').hidden=true};
+      $('photo').onerror=()=>{$('photo').hidden=true;$('quote').hidden=false};
+      $('photo').src=film.peti;
+    }
+    $('read').textContent='Stáblista';
+    $('read').onclick=()=>show('credits');
+  };
+}
+$('text').textContent=film.level;
+for(const [role,name] of film.stab){
+  const title=document.createElement('small'),person=document.createElement('p');
+  title.textContent=role;
+  person.textContent=name;
+  $('names').append(title,person);
+}
+$('continue').onclick=$('names').onanimationend=()=>cover(true);
+$('again').onclick=reset;
+if(preview){
+  show('testbox');
+  for(const [id,key] of [['photoPick','peti'],['videoPick','video']]){
+    $(id).onchange=()=>{
+      if($(id).files[0])film[key]=URL.createObjectURL($(id).files[0]);
+    };
+  }
+  $('try').onclick=reset;
+  $('tryEnd').onclick=reveal;
+}else reset();
+</script>
+</body></html>
